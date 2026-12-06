@@ -40,6 +40,32 @@ export class EscapeSequenceEncoder implements IEscapeSequenceEncoder {
     private readonly stringsCache: Map<string, string> = new Map();
 
     /**
+     * A lone (unpaired) surrogate code unit has no UTF-8 representation, so if it is emitted as-is
+     * it turns into U+FFFD as soon as the obfuscated code is written to a file
+     *
+     * @param {string} string
+     * @param {number} index
+     * @returns {boolean}
+     */
+    private static isLoneSurrogateAt(string: string, index: number): boolean {
+        const charCode: number = string.charCodeAt(index);
+
+        if (charCode >= 0xd8_00 && charCode <= 0xdb_ff) {
+            const nextCharCode: number = string.charCodeAt(index + 1);
+
+            return !(nextCharCode >= 0xdc_00 && nextCharCode <= 0xdf_ff);
+        }
+
+        if (charCode >= 0xdc_00 && charCode <= 0xdf_ff) {
+            const previousCharCode: number = string.charCodeAt(index - 1);
+
+            return !(previousCharCode >= 0xd8_00 && previousCharCode <= 0xdb_ff);
+        }
+
+        return false;
+    }
+
+    /**
      * @param {string} string
      * @param {boolean} encodeAllSymbols
      * @returns {string}
@@ -53,7 +79,11 @@ export class EscapeSequenceEncoder implements IEscapeSequenceEncoder {
 
         const result: string = string.replace(
             EscapeSequenceEncoder.replaceRegExp,
-            (character: string): string => this.encodeCharacter(character, encodeAllSymbols)
+            (character: string, index: number): string =>
+                this.encodeCharacter(
+                    character,
+                    encodeAllSymbols || EscapeSequenceEncoder.isLoneSurrogateAt(string, index)
+                )
         );
 
         this.stringsCache.set(cacheKey, result);
@@ -134,7 +164,7 @@ export class EscapeSequenceEncoder implements IEscapeSequenceEncoder {
             const character: string = rawBody[index];
 
             if (character !== '\\') {
-                result += this.encodeCharacter(character, false);
+                result += this.encodeCharacter(character, EscapeSequenceEncoder.isLoneSurrogateAt(rawBody, index));
                 decoded += character;
                 index++;
 

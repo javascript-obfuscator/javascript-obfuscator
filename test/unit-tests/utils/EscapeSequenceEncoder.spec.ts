@@ -80,6 +80,21 @@ describe('EscapeSequenceEncoder', () => {
                 assert.equal(actualString, expectedString);
             });
         });
+
+        describe('Variant #5: lone surrogate code units', () => {
+            const string: string = 'a\uD800b\uDC00c\uD83D\uDE03\uDBFF';
+            const expectedString: string = 'a\\ud800b\\udc00c\uD83D\uDE03\\udbff';
+
+            let actualString: string;
+
+            before(() => {
+                actualString = escapeSequenceEncoder.encode(string, false);
+            });
+
+            it('should encode lone surrogates and keep valid surrogate pairs un-escaped', () => {
+                assert.equal(actualString, expectedString);
+            });
+        });
     });
 
     describe('encodeLiteral', () => {
@@ -204,6 +219,23 @@ describe('EscapeSequenceEncoder', () => {
             });
 
             it('should encode all symbols', () => {
+                assert.equal(actualString, expectedString);
+            });
+        });
+
+        describe('Variant #8: lone surrogate code units in the raw value', () => {
+            // synthesized `raw` of a literal node created from a value (e.g. a `splitStrings` chunk)
+            const value: string = 'x\uDC00y\uD83D\uDE03';
+            const rawValue: string = "'x\uDC00y\uD83D\uDE03'";
+            const expectedString: string = 'x\\udc00y\uD83D\uDE03';
+
+            let actualString: string;
+
+            before(() => {
+                actualString = escapeSequenceEncoder.encodeLiteral(value, rawValue, false);
+            });
+
+            it('should encode lone surrogates and keep valid surrogate pairs un-escaped', () => {
                 assert.equal(actualString, expectedString);
             });
         });

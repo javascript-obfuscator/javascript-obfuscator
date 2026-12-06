@@ -1,5 +1,9 @@
 Change Log
 
+v5.11.1
+---
+* Fixed lone surrogate code units (e.g. `"\uD800"`) being emitted as raw characters when a string literal is moved to the string array without encoding or split by `splitStrings`. They have no UTF-8 representation, so they turned into U+FFFD once the obfuscated code was written to a file
+
 v5.11.0
 ---
 * Pro API: added `identifierNamesCache` support. The CLI's `--identifier-names-cache-path` now works with `--pro-api-token`, and `getIdentifierNamesCache()` on an `obfuscatePro()` result returns the cache

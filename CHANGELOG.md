@@ -1,5 +1,9 @@
 Change Log
 
+v5.12.0
+---
+* A basic obfuscation pass (when `vmObfuscation` is unset or `false`) now keeps `/* javascript-obfuscator:vm */` markers and leaves the functions and methods they decorate unobfuscated, so a later VM pass can find and virtualize them. Shared identifiers and properties are still renamed consistently inside the marked functions; names used only inside them are left untouched.
+
 v5.11.0
 ---
 * Pro API: added `identifierNamesCache` support. The CLI's `--identifier-names-cache-path` now works with `--pro-api-token`, and `getIdentifierNamesCache()` on an `obfuscatePro()` result returns the cache

@@ -21,6 +21,7 @@ import { ObfuscatingGuardsTransformer } from '../../../node-transformers/prepari
 import { ParentificationTransformer } from '../../../node-transformers/preparing-transformers/ParentificationTransformer';
 import { ReservedStringObfuscatingGuard } from '../../../node-transformers/preparing-transformers/obfuscating-guards/ReservedStringObfuscatingGuard';
 import { VariablePreserveTransformer } from '../../../node-transformers/preparing-transformers/VariablePreserveTransformer';
+import { VMConditionalCommentObfuscatingGuard } from '../../../node-transformers/preparing-transformers/obfuscating-guards/VMConditionalCommentObfuscatingGuard';
 
 export const preparingTransformersModule: ContainerModule = new ContainerModule(
     (options: ContainerModuleLoadOptions) => {
@@ -97,6 +98,12 @@ export const preparingTransformersModule: ContainerModule = new ContainerModule(
             .to(ReservedStringObfuscatingGuard)
             .inSingletonScope()
             .whenNamed(ObfuscatingGuard.ReservedStringObfuscatingGuard);
+
+        options
+            .bind<IObfuscatingGuard>(ServiceIdentifiers.INodeGuard)
+            .to(VMConditionalCommentObfuscatingGuard)
+            .inSingletonScope()
+            .whenNamed(ObfuscatingGuard.VMConditionalCommentObfuscatingGuard);
 
         // obfuscating guards factory
         options

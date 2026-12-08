@@ -112,4 +112,14 @@ describe('Options', () => {
             });
         });
     });
+
+    describe('`vmObfuscation` option', () => {
+        it('accepts a boolean `vmObfuscation`', () => {
+            assert.doesNotThrow(() => getOptions({ vmObfuscation: true }));
+        });
+
+        it('throws on a non-boolean `vmObfuscation`', () => {
+            assert.throws(() => getOptions({ vmObfuscation: <boolean><unknown>'yes' }), /vmObfuscation/);
+        });
+    });
 });

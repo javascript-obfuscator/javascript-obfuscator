@@ -440,6 +440,13 @@ export class Options implements IOptions {
     public readonly unicodeEscapeSequence!: boolean;
 
     /**
+     * @type {boolean}
+     */
+    @ValidateIf((options: IOptions) => options.vmObfuscation !== undefined)
+    @IsBoolean()
+    public readonly vmObfuscation?: boolean;
+
+    /**
      * @type {string | number}
      */
     public readonly seed!: string | number;

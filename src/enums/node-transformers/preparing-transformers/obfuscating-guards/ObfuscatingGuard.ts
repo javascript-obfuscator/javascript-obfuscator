@@ -5,5 +5,6 @@ export enum ObfuscatingGuard {
     IgnoredImportObfuscatingGuard = 'IgnoredImportObfuscatingGuard',
     ImportMetaObfuscationGuard = 'ImportMetaObfuscationGuard',
     ProcessEnvObfuscationGuard = 'ProcessEnvObfuscationGuard',
-    ReservedStringObfuscatingGuard = 'ReservedStringObfuscatingGuard'
+    ReservedStringObfuscatingGuard = 'ReservedStringObfuscatingGuard',
+    VMConditionalCommentObfuscatingGuard = 'VMConditionalCommentObfuscatingGuard'
 }

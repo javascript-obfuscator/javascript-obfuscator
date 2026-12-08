@@ -35,7 +35,8 @@ export class ObfuscatingGuardsTransformer extends AbstractNodeTransformer {
         ObfuscatingGuard.IgnoredImportObfuscatingGuard,
         ObfuscatingGuard.ImportMetaObfuscationGuard,
         ObfuscatingGuard.ProcessEnvObfuscationGuard,
-        ObfuscatingGuard.ReservedStringObfuscatingGuard
+        ObfuscatingGuard.ReservedStringObfuscatingGuard,
+        ObfuscatingGuard.VMConditionalCommentObfuscatingGuard
     ];
 
     /**

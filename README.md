@@ -601,6 +601,36 @@ For example:
 * Obfuscation of the variable's name at its declaration is called direct transformation;
 * Obfuscation of the variable's name beyond its declaration is called child transformation.
 
+### Preserving `/* javascript-obfuscator:vm */` markers for a later VM pass
+
+VM obfuscation (`vmObfuscation`, Pro-only) can target individual functions and methods decorated with a `/* javascript-obfuscator:vm */` comment (see [`vmTargetFunctionsMode: 'comment'`](#vmtargetfunctionsmode)). A common workflow is two passes: run the basic local obfuscation over everything first, then send the result through a VM pass that virtualizes only the marked functions.
+
+To make that possible, when `vmObfuscation` is unset or `false` the basic pass:
+
+* **keeps** every `/* javascript-obfuscator:vm */` marker in the output, so the later VM pass can still find it, and
+* **skips** the function or method each marker decorates (free functions, class methods, and object methods, at any nesting level), leaving its body unobfuscated. Identifiers and properties the marked function shares with the rest of the file are still renamed consistently inside it, so the code keeps working; names that appear only inside the marked function are left untouched.
+
+No extra option is needed — the presence of the markers together with `vmObfuscation` not being `true` is the signal that a VM pass will follow. When `vmObfuscation: true` (the VM pass itself), the markers are consumed and the marked functions are obfuscated/virtualized as usual.
+
+```javascript
+// input
+function regularFunction() {
+    return 'obfuscated by the basic pass';
+}
+
+/* javascript-obfuscator:vm */
+function sensitiveFunction() {
+    return 'kept intact, with its marker, for the VM pass';
+}
+
+class MyClass {
+    /* javascript-obfuscator:vm */
+    sensitiveMethod() {
+        return 'also kept intact, with its marker';
+    }
+}
+```
+
 ## Kind of variables
 
 Kind of variables of inserted nodes will auto-detected, based on most prevailing kind of variables of source code.

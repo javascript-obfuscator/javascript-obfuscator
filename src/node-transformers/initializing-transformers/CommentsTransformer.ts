@@ -12,6 +12,7 @@ import { NodeTransformationStage } from '../../enums/node-transformers/NodeTrans
 
 import { AbstractNodeTransformer } from '../AbstractNodeTransformer';
 import { ConditionalCommentObfuscatingGuard } from '../preparing-transformers/obfuscating-guards/ConditionalCommentObfuscatingGuard';
+import { VMConditionalCommentObfuscatingGuard } from '../preparing-transformers/obfuscating-guards/VMConditionalCommentObfuscatingGuard';
 import { NodeGuards } from '../../node/NodeGuards';
 
 @injectFromBase()
@@ -160,6 +161,10 @@ export class CommentsTransformer extends AbstractNodeTransformer {
      * @returns {boolean}
      */
     private filterComment(comment: ESTree.Comment, keepConditionalComment: boolean): boolean {
+        if (this.options.vmObfuscation !== true && VMConditionalCommentObfuscatingGuard.isVMConditionalComment(comment)) {
+            return true;
+        }
+
         if (keepConditionalComment && ConditionalCommentObfuscatingGuard.isConditionalComment(comment)) {
             return true;
         }

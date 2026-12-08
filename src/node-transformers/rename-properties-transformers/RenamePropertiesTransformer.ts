@@ -2,6 +2,7 @@ import { inject, injectable, injectFromBase } from 'inversify';
 import { ServiceIdentifiers } from '../../container/ServiceIdentifiers';
 
 import * as ESTree from 'estree';
+import * as estraverse from '@javascript-obfuscator/estraverse';
 
 import { IRenamePropertiesReplacer } from '../../interfaces/node-transformers/rename-properties-transformers/replacer/IRenamePropertiesReplacer';
 import { IOptions } from '../../interfaces/options/IOptions';
@@ -15,6 +16,7 @@ import { AbstractNodeTransformer } from '../AbstractNodeTransformer';
 import { NodeGuards } from '../../node/NodeGuards';
 import { NodeLiteralUtils } from '../../node/NodeLiteralUtils';
 import { NodeMetadata } from '../../node/NodeMetadata';
+import { VMConditionalCommentObfuscatingGuard } from '../preparing-transformers/obfuscating-guards/VMConditionalCommentObfuscatingGuard';
 
 @injectFromBase()
 @injectable()
@@ -58,6 +60,15 @@ export class RenamePropertiesTransformer extends AbstractNodeTransformer {
     }
 
     /**
+     * @param {[number, number]} range
+     * @param {[number, number][]} ranges
+     * @returns {boolean}
+     */
+    private static isWithinRanges(range: [number, number], ranges: [number, number][]): boolean {
+        return ranges.some(([start, end]: [number, number]) => range[0] >= start && range[1] <= end);
+    }
+
+    /**
      * @param {NodeTransformationStage} nodeTransformationStage
      * @returns {IVisitor | null}
      */
@@ -77,6 +88,11 @@ export class RenamePropertiesTransformer extends AbstractNodeTransformer {
                     enter: (node: ESTree.Node, parentNode: ESTree.Node | null): ESTree.Node | undefined => {
                         if (parentNode) {
                             return this.transformNode(node, parentNode);
+                        }
+                    },
+                    leave: (node: ESTree.Node): void => {
+                        if (NodeGuards.isProgramNode(node)) {
+                            this.renameKnownPropertiesInsideMarkedRanges(node);
                         }
                     }
                 };
@@ -142,6 +158,65 @@ export class RenamePropertiesTransformer extends AbstractNodeTransformer {
         }
 
         return this.renamePropertiesReplacer.replace(node);
+    }
+
+    /**
+     * @param {ESTree.Program} programNode
+     */
+    private renameKnownPropertiesInsideMarkedRanges(programNode: ESTree.Program): void {
+        if (this.options.vmObfuscation === true) {
+            return;
+        }
+
+        const markedRanges: [number, number][] = VMConditionalCommentObfuscatingGuard.collectMarkedRanges(programNode);
+
+        if (!markedRanges.length) {
+            return;
+        }
+
+        estraverse.replace(programNode, {
+            enter: (node: ESTree.Node, parentNode: ESTree.Node | null): ESTree.Node => {
+                if (!parentNode || !node.range || !RenamePropertiesTransformer.isWithinRanges(node.range, markedRanges)) {
+                    return node;
+                }
+
+                return this.renameKnownPropertyNode(node, parentNode);
+            }
+        });
+    }
+
+    /**
+     * @param {Node} node
+     * @param {Node} parentNode
+     * @returns {Node}
+     */
+    private renameKnownPropertyNode(node: ESTree.Node, parentNode: ESTree.Node): ESTree.Node {
+        const isPropertyLikeNode =
+            NodeGuards.isPropertyNode(parentNode) ||
+            NodeGuards.isPropertyDefinitionNode(parentNode) ||
+            NodeGuards.isMemberExpressionNode(parentNode) ||
+            NodeGuards.isMethodDefinitionNode(parentNode);
+
+        if (!isPropertyLikeNode) {
+            return node;
+        }
+
+        const propertyKeyNode: ESTree.Expression | ESTree.PrivateIdentifier =
+            NodeGuards.isMemberExpressionNode(parentNode) ? parentNode.property : parentNode.key;
+
+        if (propertyKeyNode !== node) {
+            return node;
+        }
+
+        if (!RenamePropertiesTransformer.isValidPropertyNode(parentNode, propertyKeyNode)) {
+            return node;
+        }
+
+        if (NodeGuards.isPropertyNode(parentNode)) {
+            parentNode.shorthand = false;
+        }
+
+        return this.renamePropertiesReplacer.replaceKnown(propertyKeyNode);
     }
 
     /**

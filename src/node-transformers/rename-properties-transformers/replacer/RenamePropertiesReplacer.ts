@@ -100,6 +100,49 @@ export class RenamePropertiesReplacer implements IRenamePropertiesReplacer {
     }
 
     /**
+     * @param {ESTree.Identifier | ESTree.Literal | ESTree.PrivateIdentifier} node
+     * @returns {ESTree.Identifier | ESTree.Literal | ESTree.PrivateIdentifier}
+     */
+    public replaceKnown(node: ESTree.Identifier | ESTree.Literal | ESTree.PrivateIdentifier): ESTree.Identifier | ESTree.Literal | ESTree.PrivateIdentifier {
+        if (NodeGuards.isPrivateIdentifierNode(node)) {
+            const knownPropertyName: string | undefined = this.getKnownPropertyName(node.name);
+
+            return knownPropertyName !== undefined ? NodeFactory.privateIdentifierNode(knownPropertyName) : node;
+        }
+
+        if (NodeGuards.isIdentifierNode(node)) {
+            const knownPropertyName: string | undefined = this.getKnownPropertyName(node.name);
+
+            return knownPropertyName !== undefined ? NodeFactory.identifierNode(knownPropertyName) : node;
+        }
+
+        if (NodeGuards.isLiteralNode(node) && typeof node.value === 'string') {
+            const knownPropertyName: string | undefined = this.getKnownPropertyName(node.value);
+
+            return knownPropertyName !== undefined ? NodeFactory.literalNode(knownPropertyName) : node;
+        }
+
+        return node;
+    }
+
+    /**
+     * @param {string} propertyName
+     * @returns {string | undefined}
+     * @private
+     */
+    private getKnownPropertyName(propertyName: string): string | undefined {
+        if (this.options.identifierNamesCache) {
+            const cachedPropertyName: string | undefined = this.propertyIdentifierNamesCacheStorage.get(propertyName);
+
+            if (cachedPropertyName !== undefined) {
+                return cachedPropertyName;
+            }
+        }
+
+        return this.propertyNamesMap.get(propertyName);
+    }
+
+    /**
      * @param {string} propertyName
      * @returns {string}
      * @private

@@ -280,7 +280,16 @@ export class DeadCodeInjectionTransformer extends AbstractNodeTransformer {
      */
     public prepareNode(programNode: ESTree.Node, parentNode: ESTree.Node): void {
         estraverse.traverse(programNode, {
-            enter: (node: ESTree.Node): void => {
+            enter: (node: ESTree.Node): estraverse.VisitorOption | void => {
+                /**
+                 * Ignored nodes (e.g. functions decorated with the `vm` conditional comment)
+                 * must not be collected as dead code donors, otherwise their body would be
+                 * cloned into dead code elsewhere and leaked.
+                 */
+                if (NodeMetadata.isIgnoredNode(node)) {
+                    return estraverse.VisitorOption.Skip;
+                }
+
                 if (!NodeGuards.isBlockStatementNode(node)) {
                     return;
                 }

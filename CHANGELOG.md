@@ -3,6 +3,9 @@ Change Log
 v5.12.1
 ---
 * Fixed lone surrogate code units (e.g. `"\uD800"`) being emitted as raw characters when a string literal is moved to the string array without encoding or split by `splitStrings`. They have no UTF-8 representation, so they turned into U+FFFD once the obfuscated code was written to a file
+* Fixed `stringArrayEncoding: ['rc4']` decoding strings incorrectly when `Array.prototype` has a read-only indexed property (e.g. one defined by another script on the page). The corrupted strings could make the obfuscated code throw. Fixes https://github.com/javascript-obfuscator/javascript-obfuscator/issues/1483
+* Fixed `controlFlowFlattening` evaluating the arguments of an optional call even when the callee is `null` or `undefined`, so side effects in them still ran (e.g. `fn?.(++count)` incremented `count`)
+* Improved obfuscation speed by 7-27% depending on the input and options, by reducing the work done during scope analysis. The obfuscated code does not change
 
 v5.12.0
 ---

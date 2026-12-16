@@ -4,7 +4,7 @@
 export function Rc4Template(): string {
     return `
         const {rc4FunctionName} = function (str, key) {
-            let s = [], j = 0, x, output = '';
+            let s = { __proto__: null }, j = 0, x, output = '';
            
             str = {atobFunctionName}(str);
                 

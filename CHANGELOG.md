@@ -1,5 +1,9 @@
 Change Log
 
+v5.12.1
+---
+* Fixed lone surrogate code units (e.g. `"\uD800"`) being emitted as raw characters when a string literal is moved to the string array without encoding or split by `splitStrings`. They have no UTF-8 representation, so they turned into U+FFFD once the obfuscated code was written to a file
+
 v5.12.0
 ---
 * A basic obfuscation pass (when `vmObfuscation` is unset or `false`) now keeps `/* javascript-obfuscator:vm */` markers and leaves the functions and methods they decorate unobfuscated, so a later VM pass can find and virtualize them. Shared identifiers and properties are still renamed consistently inside the marked functions; names used only inside them are left untouched.

@@ -184,4 +184,57 @@ describe('EscapeSequenceTransformer', function () {
             assert.match(obfuscatedCode, stringArrayCallRegExp);
         });
     });
+
+    describe('Variant #7: string contains lone surrogate code units', () => {
+        const loneSurrogateRegExp: RegExp = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+        const expectedResult: string = 'true|dc00';
+
+        describe('Variant #1: `stringArray` option is enabled', () => {
+            let obfuscatedCode: string;
+
+            before(() => {
+                const code: string = readFileAsString(__dirname + '/fixtures/lone-surrogates.js');
+
+                obfuscatedCode = JavaScriptObfuscator.obfuscate(code, {
+                    ...NO_ADDITIONAL_NODES_PRESET,
+                    stringArray: true,
+                    stringArrayThreshold: 1
+                }).getObfuscatedCode();
+            });
+
+            it("shouldn't emit lone surrogates as raw characters", () => {
+                assert.notMatch(obfuscatedCode, loneSurrogateRegExp);
+            });
+
+            it('should keep the code working after an UTF-8 round trip', () => {
+                const utf8Code: string = Buffer.from(obfuscatedCode, 'utf8').toString('utf8');
+
+                assert.equal(eval(utf8Code), expectedResult);
+            });
+        });
+
+        describe('Variant #2: `splitStrings` option is enabled', () => {
+            let obfuscatedCode: string;
+
+            before(() => {
+                const code: string = readFileAsString(__dirname + '/fixtures/lone-surrogates.js');
+
+                obfuscatedCode = JavaScriptObfuscator.obfuscate(code, {
+                    ...NO_ADDITIONAL_NODES_PRESET,
+                    splitStrings: true,
+                    splitStringsChunkLength: 1
+                }).getObfuscatedCode();
+            });
+
+            it("shouldn't emit lone surrogates as raw characters", () => {
+                assert.notMatch(obfuscatedCode, loneSurrogateRegExp);
+            });
+
+            it('should keep the code working after an UTF-8 round trip', () => {
+                const utf8Code: string = Buffer.from(obfuscatedCode, 'utf8').toString('utf8');
+
+                assert.equal(eval(utf8Code), expectedResult);
+            });
+        });
+    });
 });

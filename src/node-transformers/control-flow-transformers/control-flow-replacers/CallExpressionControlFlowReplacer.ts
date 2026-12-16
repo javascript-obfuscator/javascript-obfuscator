@@ -76,6 +76,17 @@ export class CallExpressionControlFlowReplacer extends AbstractControlFlowReplac
 
         const expressionArguments: (ESTree.Expression | ESTree.SpreadElement)[] = callExpressionNode.arguments;
 
+        // Wrapper arguments are evaluated before the optional call can short-circuit.
+        // String literals may also become helper calls during later transformations.
+        if (
+            isOptionalCall &&
+            expressionArguments.some(
+                (argument) => !NodeGuards.isLiteralNode(argument) || typeof argument.value === 'string'
+            )
+        ) {
+            return callExpressionNode;
+        }
+
         // Bucket reuse-eligible wrappers by the exact argument *shape* (which positions are
         // spread vs. plain) AND optional-ness — not just `arguments.length`.
         //

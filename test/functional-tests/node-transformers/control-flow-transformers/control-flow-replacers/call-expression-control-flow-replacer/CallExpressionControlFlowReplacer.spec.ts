@@ -331,5 +331,24 @@ describe('CallExpressionControlFlowReplacer', function () {
                 }
             });
         });
+
+        it('should not evaluate arguments of a short-circuited optional call', () => {
+            const code: string = `
+                (function () {
+                    let fn;
+                    let count = 0;
+                    fn?.(++count);
+                    return count;
+                })();
+            `;
+            const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                ...NO_ADDITIONAL_NODES_PRESET,
+                seed: 1,
+                controlFlowFlattening: true,
+                controlFlowFlatteningThreshold: 1
+            }).getObfuscatedCode();
+
+            assert.strictEqual(eval(obfuscatedCode), 0);
+        });
     });
 });

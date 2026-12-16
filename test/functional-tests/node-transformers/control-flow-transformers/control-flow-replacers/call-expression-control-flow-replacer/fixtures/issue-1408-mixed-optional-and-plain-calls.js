@@ -18,7 +18,8 @@
     function outer () {
         var captured = undefined;
         var inner = function (msg) {
-            captured?.(msg);
+            // literal argument on purpose: optional calls with any other argument are never wrapped
+            captured?.(1);
             return 'ok';
         };
         return inner('payload');

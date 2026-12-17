@@ -10,7 +10,6 @@ import { TNodeWithStatements } from '../../../types/node/TNodeWithStatements';
 import { ICustomCodeHelper } from '../../../interfaces/custom-code-helpers/ICustomCodeHelper';
 import { IOptions } from '../../../interfaces/options/IOptions';
 import { IRandomGenerator } from '../../../interfaces/utils/IRandomGenerator';
-import { ICallsGraphData } from '../../../interfaces/analyzers/calls-graph-analyzer/ICallsGraphData';
 
 import { initializable } from '../../../decorators/Initializable';
 
@@ -57,24 +56,15 @@ export class ConsoleOutputCodeHelperGroup extends AbstractCustomCodeHelperGroup 
 
     /**
      * @param {TNodeWithStatements} nodeWithStatements
-     * @param {ICallsGraphData[]} callsGraphData
      */
-    public appendOnPreparingStage(nodeWithStatements: TNodeWithStatements, callsGraphData: ICallsGraphData[]): void {
+    public appendOnPreparingStage(nodeWithStatements: TNodeWithStatements): void {
         if (!this.options.disableConsoleOutput) {
             return;
         }
 
-        const randomCallsGraphIndex: number = this.getRandomCallsGraphIndex(callsGraphData.length);
-
-        const consoleOutputDisableHostNode: TNodeWithStatements = callsGraphData.length
-            ? NodeAppender.getOptimalBlockScope(callsGraphData, randomCallsGraphIndex)
-            : nodeWithStatements;
-        const callsControllerHostNode: TNodeWithStatements = callsGraphData.length
-            ? NodeAppender.getOptimalBlockScope(callsGraphData, randomCallsGraphIndex, 1)
-            : nodeWithStatements;
-
+        // Both helpers must initialize once at program scope, even when functions are called repeatedly.
         const consoleOutputDisableLexicalScopeNode: TNodeWithLexicalScope | null =
-            NodeLexicalScopeUtils.getLexicalScope(consoleOutputDisableHostNode) ?? null;
+            NodeLexicalScopeUtils.getLexicalScope(nodeWithStatements) ?? null;
 
         const consoleOutputDisableFunctionName: string = consoleOutputDisableLexicalScopeNode
             ? this.identifierNamesGenerator.generate(consoleOutputDisableLexicalScopeNode)
@@ -89,7 +79,7 @@ export class ConsoleOutputCodeHelperGroup extends AbstractCustomCodeHelperGroup 
             (customCodeHelper: ICustomCodeHelper<TInitialData<ConsoleOutputDisableCodeHelper>>) => {
                 customCodeHelper.initialize(callsControllerFunctionName, consoleOutputDisableFunctionName);
 
-                NodeAppender.prepend(consoleOutputDisableHostNode, customCodeHelper.getNode());
+                NodeAppender.prepend(nodeWithStatements, customCodeHelper.getNode());
             }
         );
 
@@ -99,7 +89,7 @@ export class ConsoleOutputCodeHelperGroup extends AbstractCustomCodeHelperGroup 
             (customCodeHelper: ICustomCodeHelper<TInitialData<CallsControllerFunctionCodeHelper>>) => {
                 customCodeHelper.initialize(NodeTransformationStage.Preparing, callsControllerFunctionName);
 
-                NodeAppender.prepend(callsControllerHostNode, customCodeHelper.getNode());
+                NodeAppender.prepend(nodeWithStatements, customCodeHelper.getNode());
             }
         );
     }

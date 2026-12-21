@@ -1,5 +1,9 @@
 Change Log
 
+v5.12.2
+---
+* CLI: passing a Pro option such as `--vm-obfuscation true` without `--pro-api-token` now prints a warning that the option is not applied and where to get an API key.
+
 v5.12.1
 ---
 * Fixed lone surrogate code units (e.g. `"\uD800"`) being emitted as raw characters when a string literal is moved to the string array without encoding or split by `splitStrings`. They have no UTF-8 representation, so they turned into U+FFFD once the obfuscated code was written to a file

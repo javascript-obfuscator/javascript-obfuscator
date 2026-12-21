@@ -10,6 +10,7 @@ import { IFileData } from '../interfaces/cli/IFileData';
 import { IInitializable } from '../interfaces/IInitializable';
 import { IObfuscationResult } from '../interfaces/source-code/IObfuscationResult';
 import { ProApiClient } from '../pro-api/ProApiClient';
+import { missingProApiTokenMessage } from '../pro-api/constants';
 import { IProObfuscationResult } from '../interfaces/pro-api/IProApiClient';
 
 import { initializable } from '../decorators/Initializable';
@@ -96,6 +97,8 @@ export class JavaScriptObfuscatorCLI implements IInitializable {
      * @type {ProApiClient | undefined}
      */
     private proApiClient?: ProApiClient;
+
+    private isMissingProApiTokenLogged: boolean = false;
 
     /**
      * @type {string[]}
@@ -705,11 +708,24 @@ export class JavaScriptObfuscatorCLI implements IInitializable {
             }
         }
 
+        if (!proApiToken && ProApiClient.hasProFeatures(options)) {
+            this.logMissingProApiToken();
+        }
+
         if (options.sourceMap) {
             this.processSourceCodeWithSourceMap(sourceCode, outputCodePath, options);
         } else {
             this.processSourceCodeWithoutSourceMap(sourceCode, outputCodePath, options);
         }
+    }
+
+    private logMissingProApiToken(): void {
+        if (this.isMissingProApiTokenLogged) {
+            return;
+        }
+
+        this.isMissingProApiTokenLogged = true;
+        Logger.log(Logger.colorWarn, LoggingPrefix.CLI, missingProApiTokenMessage);
     }
 
     /**

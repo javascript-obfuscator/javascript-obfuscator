@@ -12,11 +12,11 @@
 
 ### :rocket: Obfuscator.io with VM Obfuscation
 
-[![Obfuscator.io - JavaScript VM Obfuscation](https://raw.githubusercontent.com/javascript-obfuscator/javascript-obfuscator/master/images/obfuscator_io_promo.png)](https://obfuscator.io)
+[![Obfuscator.io - JavaScript VM Obfuscation](https://raw.githubusercontent.com/javascript-obfuscator/javascript-obfuscator/master/images/obfuscator_io_promo.png)](https://obfuscator.io?utm_source=javascript-obfuscator&utm_medium=readme&utm_campaign=oss&utm_content=hero)
 
 **Obfuscator.io** adds **VM-based bytecode obfuscation** to this package - your JavaScript functions are compiled to custom bytecode that runs on an embedded virtual machine. Each build produces unique opcodes and VM structure, making reverse engineering and automated deobfuscation dramatically harder.
 
-| Protection goal | Free (this package)                                                               | [obfuscator.io](https://obfuscator.io)                                                                                                                                                                        |
+| Protection goal | Free (this package)                                                               | [obfuscator.io](https://obfuscator.io?utm_source=javascript-obfuscator&utm_medium=readme&utm_campaign=oss&utm_content=comparison)                                                                                                                                                                        |
 | --- |-----------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Rename identifiers | ✅ variable/function renaming                                                      | ✅ + VM-local symbols never exposed as JavaScript                                                                                                                                                              |
 | Obscure strings | ✅ string array + base64/rc4 | ✅ + strings embedded in bytecode constants                                                                                                                                                                    |
@@ -28,7 +28,7 @@
 | Tamper detection | ✅ `selfDefending` (breaks if beautified) | ✅ [`vmSelfDefending`](#vmselfdefending) (multi-layered tamper detection, anti-hooking, anti-reverse-engineering protection)                                                                                   |
 | Runs offline, no network | ✅ | ❌ uses obfuscator.io API (requires token)                                                                                                                                                                     |
 
-[Visit Obfuscator.io](https://obfuscator.io) · [Pro API methods](#shield-pro-api-methods-vm-obfuscation)
+[Visit Obfuscator.io](https://obfuscator.io?utm_source=javascript-obfuscator&utm_medium=readme&utm_campaign=oss&utm_content=comparison) · [Pro API methods](#shield-pro-api-methods-vm-obfuscation)
 
 This package provides access to Obfuscator.io API via CLI and Node.js API.
 
@@ -59,7 +59,7 @@ Thank you for supporting the project.
 JavaScript Obfuscator is a powerful free obfuscator for JavaScript, containing a variety of features which provide protection for your source code.
 
 **Key features:**
-- VM bytecode obfuscation (via [Obfuscator.io](https://obfuscator.io/))
+- VM bytecode obfuscation (via [Obfuscator.io](https://obfuscator.io/?utm_source=javascript-obfuscator&utm_medium=readme&utm_campaign=oss&utm_content=features))
 - variables renaming
 - strings extraction and encryption
 - dead code injection
@@ -70,7 +70,7 @@ JavaScript Obfuscator is a powerful free obfuscator for JavaScript, containing a
 The example of obfuscated code: [github.com](https://github.com/javascript-obfuscator/javascript-obfuscator/blob/master/examples/javascript-obfuscator.js)
 
 #### Online version:
-[obfuscator.io](https://obfuscator.io)
+[obfuscator.io](https://obfuscator.io?utm_source=javascript-obfuscator&utm_medium=readme&utm_campaign=oss&utm_content=online-version)
 
 #### Plugins:
 * Webpack plugin: [webpack-obfuscator](https://github.com/javascript-obfuscator/webpack-obfuscator)
@@ -78,12 +78,12 @@ The example of obfuscated code: [github.com](https://github.com/javascript-obfus
 * Esbuild plugin: [esbuild-javascript-obfuscator](https://www.npmjs.com/package/esbuild-javascript-obfuscator)
 * Gulp: [gulp-javascript-obfuscator](https://github.com/javascript-obfuscator/gulp-javascript-obfuscator)
 * Grunt: [grunt-contrib-obfuscator](https://github.com/javascript-obfuscator/grunt-contrib-obfuscator)
-* Rollup: [rollup-plugin-javascript-obfuscator](https://github.com/javascript-obfuscator/rollup-plugin-javascript-obfuscator)
+* Rollup: [rollup-plugin-obfuscator](https://github.com/getkey/rollup-plugin-obfuscator), [rollup-plugin-javascript-obfuscator](https://github.com/javascript-obfuscator/rollup-plugin-javascript-obfuscator)
 * Weex: [weex-devtool](https://www.npmjs.com/package/weex-devtool)
 * Malta: [malta-js-obfuscator](https://github.com/fedeghe/malta-js-obfuscator)
 * Netlify plugin: [netlify-plugin-js-obfuscator](https://www.npmjs.com/package/netlify-plugin-js-obfuscator)
 * Snowpack plugin: [snowpack-javascript-obfuscator](https://www.npmjs.com/package/snowpack-javascript-obfuscator)
-* Vite plugin: [vite-plugin-bundle-obfuscator](https://github.com/z0ffy/vite-plugin-bundle-obfuscator)
+* Vite plugin: [vite-plugin-bundle-obfuscator](https://github.com/z0ffy/vite-plugin-bundle-obfuscator), [vite-plugin-javascript-obfuscator](https://github.com/elmeet/vite-plugin-javascript-obfuscator)
 
 [![npm version](https://badge.fury.io/js/javascript-obfuscator.svg)](https://badge.fury.io/js/javascript-obfuscator)
 [![FOSSA Status](https://app.fossa.io/api/projects/git%2Bgithub.com%2Fjavascript-obfuscator%2Fjavascript-obfuscator.svg?type=shield)](https://app.fossa.io/projects/git%2Bgithub.com%2Fjavascript-obfuscator%2Fjavascript-obfuscator?ref=badge_shield)
@@ -307,7 +307,7 @@ Returns an options object for the passed options preset name.
 
 ## :shield: Pro API Methods (VM Obfuscation)
 
-The Pro API methods provide access to **VM-based bytecode obfuscation** through the [obfuscator.io](https://obfuscator.io) cloud service. VM obfuscation is the most advanced and secure form of code protection available, transforming your JavaScript functions into custom bytecode that runs on an embedded virtual machine.
+The Pro API methods provide access to **VM-based bytecode obfuscation** through the [obfuscator.io](https://obfuscator.io?utm_source=javascript-obfuscator&utm_medium=readme&utm_campaign=oss&utm_content=pro-api) cloud service. VM obfuscation is the most advanced and secure form of code protection available, transforming your JavaScript functions into custom bytecode that runs on an embedded virtual machine.
 
 **Why VM Obfuscation?**
 - **Strongest protection**: Code is converted to bytecode that cannot be directly understood
@@ -317,11 +317,11 @@ The Pro API methods provide access to **VM-based bytecode obfuscation** through 
 
 ### Getting an API Token
 
-To use Pro API methods, you need a valid API token from [obfuscator.io](https://obfuscator.io):
+To use Pro API methods, you need a valid API token from [obfuscator.io](https://obfuscator.io?utm_source=javascript-obfuscator&utm_medium=readme&utm_campaign=oss&utm_content=pro-api):
 
-1. Create an account at [obfuscator.io](https://obfuscator.io)
-2. Subscribe to a Pro, Team, or Business plan that includes API access
-3. Generate your API token at [obfuscator.io/dashboard](https://obfuscator.io/dashboard)
+1. Create an account at [obfuscator.io](https://obfuscator.io/register?utm_source=javascript-obfuscator&utm_medium=readme&utm_campaign=oss&utm_content=get-token)
+2. Subscribe to a [Pro, Team, or Business plan](https://obfuscator.io/pricing?utm_source=javascript-obfuscator&utm_medium=readme&utm_campaign=oss&utm_content=get-token) that includes API access
+3. Create an API key under **Settings → API Keys** ([obfuscator.io/dashboard/settings/api-keys](https://obfuscator.io/dashboard/settings/api-keys?utm_source=javascript-obfuscator&utm_medium=readme&utm_campaign=oss&utm_content=get-token))
 
 ### `obfuscatePro(sourceCode, options, proApiConfig, onProgress?)` :new:
 
@@ -424,7 +424,7 @@ Pro features include:
 
 ### Custom Presets :new:
 
-Save a configuration in the [obfuscator.io](https://obfuscator.io) dashboard as a custom preset and give it an **API alias** in the save dialog. Set `optionsPreset` to that alias and `obfuscatePro()` fetches the preset's options before obfuscating, so the configuration lives in the dashboard and changes there apply to the next build:
+Save a configuration in the [obfuscator.io](https://obfuscator.io?utm_source=javascript-obfuscator&utm_medium=readme&utm_campaign=oss&utm_content=pro-api) dashboard as a custom preset and give it an **API alias** in the save dialog. Set `optionsPreset` to that alias and `obfuscatePro()` fetches the preset's options before obfuscating, so the configuration lives in the dashboard and changes there apply to the next build:
 
 ```javascript
 const result = await JavaScriptObfuscator.obfuscatePro(
@@ -520,7 +520,7 @@ javascript-obfuscator input.js --pro-api-token YOUR_API_TOKEN --pro-api-version 
 ```
 
 **CLI Options:**
-- `--pro-api-token <string>` – Your API token from [obfuscator.io](https://obfuscator.io)
+- `--pro-api-token <string>` – Your API token from [obfuscator.io](https://obfuscator.io?utm_source=javascript-obfuscator&utm_medium=readme&utm_campaign=oss&utm_content=cli)
 - `--pro-api-version <string>` – Obfuscator.io version to use (optional, defaults to latest)
 
 The CLI automatically detects when Pro features (`vmObfuscation`, `parseHtml`, or an `optionsPreset` naming a VM preset or a [custom preset](#custom-presets)) are enabled and routes the request through the Pro API.
@@ -644,7 +644,7 @@ When using CLI this prefix will be added automatically.
 
 ## JavaScript Obfuscator Options
 
-> :shield: **Looking for VM obfuscation?** Options like `vmObfuscation`, `parseHtml`, and every `vm*` option are Pro-only and require an API token from [obfuscator.io](https://obfuscator.io). Use them via the [`obfuscatePro()`](#shield-pro-api-methods-vm-obfuscation) method, or the `--pro-api-token` CLI flag — see [Pro API Methods](#shield-pro-api-methods-vm-obfuscation).
+> :shield: **Looking for VM obfuscation?** Options like `vmObfuscation`, `parseHtml`, and every `vm*` option are Pro-only and require an API token from [obfuscator.io](https://obfuscator.io?utm_source=javascript-obfuscator&utm_medium=readme&utm_campaign=oss&utm_content=options-note). Use them via the [`obfuscatePro()`](#shield-pro-api-methods-vm-obfuscation) method, or the `--pro-api-token` CLI flag — see [Pro API Methods](#shield-pro-api-methods-vm-obfuscation).
 
 Following options are available for the JS Obfuscator:
 
@@ -2006,9 +2006,9 @@ The performance will be at a relatively normal level
 
 ## Obfuscator.io Pro Options
 
-> :warning: **The following VM obfuscation/Pro options are available only via the [Obfuscator.io Pro API](https://obfuscator.io/).**
+> :warning: **The following VM obfuscation/Pro options are available only via the [Obfuscator.io Pro API](https://obfuscator.io/?utm_source=javascript-obfuscator&utm_medium=readme&utm_campaign=oss&utm_content=pro-options).**
 >
-> To use these options, you need a Pro API token from [obfuscator.io](https://obfuscator.io) and must call the `obfuscatePro()` method instead of `obfuscate()`. See the [Pro API Methods](#shield-pro-api-methods-vm-obfuscation) section for details.
+> To use these options, you need a Pro API token from [obfuscator.io](https://obfuscator.io?utm_source=javascript-obfuscator&utm_medium=readme&utm_campaign=oss&utm_content=pro-options) and must call the `obfuscatePro()` method instead of `obfuscate()`. See the [Pro API Methods](#shield-pro-api-methods-vm-obfuscation) section for details.
 
 ### `vmObfuscation`
 Type: `boolean` Default: `false`
@@ -2531,7 +2531,7 @@ Try to run `npm link javascript-obfuscator` command or install it globally with 
 
 ### Online version?
 
-[obfuscator.io](https://obfuscator.io)
+[obfuscator.io](https://obfuscator.io?utm_source=javascript-obfuscator&utm_medium=readme&utm_campaign=oss&utm_content=footer)
 
 ### JSX support?
 

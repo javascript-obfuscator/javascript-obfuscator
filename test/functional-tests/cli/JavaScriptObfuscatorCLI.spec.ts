@@ -1673,6 +1673,97 @@ describe('JavaScriptObfuscatorCLI', function (): void {
             });
         });
 
+        describe('Pro options without `--pro-api-token`', () => {
+            const hintFragment: string = 'need an obfuscator.io API key';
+
+            let consoleLogSpy: sinon.SinonSpy<any, void>, fetchStub: sinon.SinonStub;
+
+            const hintCalls = (): string[] =>
+                consoleLogSpy
+                    .getCalls()
+                    .map((call) => String(call.args[0]))
+                    .filter((message) => message.includes(hintFragment));
+
+            beforeEach(() => {
+                consoleLogSpy = sinon.spy(console, 'log');
+                fetchStub = sinon.stub(global, 'fetch');
+            });
+
+            afterEach(() => {
+                consoleLogSpy.restore();
+                fetchStub.restore();
+            });
+
+            describe('Variant #1: a single file with `--vm-obfuscation`', () => {
+                const outputPath: string = path.join(outputDirName, 'missing-token-output.js');
+
+                afterEach(() => {
+                    rimraf.sync(outputPath);
+                });
+
+                it('should obfuscate locally and say once where to get a key', async () => {
+                    await JavaScriptObfuscatorCLI.obfuscate([
+                        'node',
+                        'javascript-obfuscator',
+                        fixtureFilePath,
+                        '--output',
+                        outputPath,
+                        '--vm-obfuscation',
+                        'true'
+                    ]);
+
+                    assert.isFalse(fetchStub.called, 'the Pro API is not called without a token');
+                    assert.isTrue(fs.existsSync(outputPath), 'the file is still obfuscated locally');
+                    assert.lengthOf(hintCalls(), 1);
+                    assert.include(hintCalls()[0], '--pro-api-token');
+                    assert.include(hintCalls()[0], 'https://obfuscator.io/pricing?utm_source=javascript-obfuscator');
+                });
+            });
+
+            describe('Variant #2: a directory with `--vm-obfuscation`', () => {
+                const directoryPath: string = path.join(fixturesDirName, 'directory-obfuscation');
+
+                afterEach(() => {
+                    rimraf.sync(path.join(directoryPath, 'foo-obfuscated.js'));
+                    rimraf.sync(path.join(directoryPath, 'bar-obfuscated.js'));
+                });
+
+                it('should say it once for the whole run', async () => {
+                    await JavaScriptObfuscatorCLI.obfuscate([
+                        'node',
+                        'javascript-obfuscator',
+                        directoryPath,
+                        '--vm-obfuscation',
+                        'true'
+                    ]);
+
+                    assert.lengthOf(hintCalls(), 1);
+                });
+            });
+
+            describe('Variant #3: no Pro option', () => {
+                const outputPath: string = path.join(outputDirName, 'no-pro-option-output.js');
+
+                afterEach(() => {
+                    rimraf.sync(outputPath);
+                });
+
+                it('should not mention a key', async () => {
+                    await JavaScriptObfuscatorCLI.obfuscate([
+                        'node',
+                        'javascript-obfuscator',
+                        fixtureFilePath,
+                        '--output',
+                        outputPath,
+                        '--compact',
+                        'true'
+                    ]);
+
+                    assert.lengthOf(hintCalls(), 0);
+                });
+            });
+        });
+
         describe('`--pro-api-token` with a preset the local obfuscator cannot expand', () => {
             const PRESETS_URL = 'https://obfuscator.io/api/v1/presets/';
             const OBFUSCATE_URL = 'https://obfuscator.io/api/v1/obfuscate';

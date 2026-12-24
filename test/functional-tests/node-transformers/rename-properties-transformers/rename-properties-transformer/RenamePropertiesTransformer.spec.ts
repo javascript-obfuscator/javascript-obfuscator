@@ -491,6 +491,34 @@ describe('RenamePropertiesTransformer', () => {
             });
         });
 
+        describe('Private brand checks', () => {
+            const brandCheckRegExp: RegExp = /class \w+ *\{#(_0x[a-f0-9]{4,6});.*return *#\1 in /;
+
+            [RenamePropertiesMode.Safe, RenamePropertiesMode.Unsafe].forEach((renamePropertiesMode) => {
+                describe(`Mode: \`{renamePropertiesMode}\``, () => {
+                    let obfuscatedCode: string;
+
+                    before(() => {
+                        const code: string = readFileAsString(__dirname + '/fixtures/private-brand-check.js');
+
+                        obfuscatedCode = JavaScriptObfuscator.obfuscate(code, {
+                            ...NO_ADDITIONAL_NODES_PRESET,
+                            renameProperties: true,
+                            renamePropertiesMode
+                        }).getObfuscatedCode();
+                    });
+
+                    it('should rename the private field and its brand check to the same name', () => {
+                        assert.match(obfuscatedCode, brandCheckRegExp);
+                    });
+
+                    it('should evaluate the brand check', () => {
+                        assert.equal(new Function(obfuscatedCode)(), 'true,false');
+                    });
+                });
+            });
+        });
+
         describe('Mode: `safe`', () => {
             describe('Variant #1: base properties rename', () => {
                 const declarationsRegExp: RegExp = new RegExp(

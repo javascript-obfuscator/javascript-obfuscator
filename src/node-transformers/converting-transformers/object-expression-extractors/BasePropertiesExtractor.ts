@@ -1,5 +1,6 @@
 import { injectable } from 'inversify';
 
+import * as estraverse from '@javascript-obfuscator/estraverse';
 import * as ESTree from 'estree';
 
 import { TNodeWithStatements } from '../../../types/node/TNodeWithStatements';
@@ -41,7 +42,29 @@ export class BasePropertiesExtractor implements IObjectExpressionExtractor {
      * @returns {boolean}
      */
     private static isProhibitedPropertyNode(node: ESTree.Property): boolean {
-        return node.kind !== 'init';
+        return node.kind !== 'init' || (node.method && BasePropertiesExtractor.hasSuperNode(node.value));
+    }
+
+    /**
+     * `super` is allowed only inside of a method, so such a method can't become a function expression
+     *
+     * @param {Node} node
+     * @returns {boolean}
+     */
+    private static hasSuperNode(node: ESTree.Node): boolean {
+        let hasSuperNode: boolean = false;
+
+        estraverse.traverse(node, {
+            enter: (childNode: ESTree.Node): estraverse.VisitorOption | void => {
+                if (NodeGuards.isSuperNode(childNode)) {
+                    hasSuperNode = true;
+
+                    return estraverse.VisitorOption.Break;
+                }
+            }
+        });
+
+        return hasSuperNode;
     }
 
     /**

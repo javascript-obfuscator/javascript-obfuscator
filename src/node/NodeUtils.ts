@@ -89,6 +89,7 @@ export class NodeUtils {
             return (
                 code +
                 escodegen.generate(NodeUtils.convertImportExpressionsWithOptions(node), {
+                    verbatim: 'x-verbatim-property',
                     sourceMapWithCode: true
                 }).code
             );

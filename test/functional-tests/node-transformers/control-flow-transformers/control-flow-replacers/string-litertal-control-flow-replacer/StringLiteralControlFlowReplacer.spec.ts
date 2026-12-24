@@ -68,5 +68,30 @@ describe('StringLiteralControlFlowReplacer', () => {
                 assert.equal(storageCallsMatchesCount, expectedStorageCallsMatchesCount);
             });
         });
+
+        describe('Variant #3 - string literal keys of class members', () => {
+            const computedKeyRegExp: RegExp = new RegExp(`\\[${variableMatch}\\['\\w{5}'\\]\\]\\(\\)\\{return 0x5;\\}`);
+            const expectedResult: string = '1,2,3,4,5';
+
+            let obfuscatedCode: string;
+
+            before(() => {
+                const code: string = readFileAsString(__dirname + '/fixtures/class-member-string-keys.js');
+
+                obfuscatedCode = JavaScriptObfuscator.obfuscate(code, {
+                    ...NO_ADDITIONAL_NODES_PRESET,
+                    controlFlowFlattening: true,
+                    controlFlowFlatteningThreshold: 1
+                }).getObfuscatedCode();
+            });
+
+            it('should produce valid code when class members have non-computed string literal keys', () => {
+                assert.equal(eval(obfuscatedCode), expectedResult);
+            });
+
+            it('should still replace computed class member key with call to control flow storage node', () => {
+                assert.match(obfuscatedCode, computedKeyRegExp);
+            });
+        });
     });
 });

@@ -492,28 +492,38 @@ describe('RenamePropertiesTransformer', () => {
         });
 
         describe('Private brand checks', () => {
-            const brandCheckRegExp: RegExp = /class \w+ *\{#(_0x[a-f0-9]{4,6});.*return *#\1 in /;
+            const brandCheckRegExp: RegExp = /class \w+ *\{#(_0x[a-f0-9]{4,6});[\s\S]*return *#\1 in /;
 
             [RenamePropertiesMode.Safe, RenamePropertiesMode.Unsafe].forEach((renamePropertiesMode) => {
-                describe(`Mode: \`{renamePropertiesMode}\``, () => {
-                    let obfuscatedCode: string;
+                describe(`Mode: \`${renamePropertiesMode}\``, () => {
+                    [
+                        { variant: 'Variant #1: brand check in a method', fixture: 'private-brand-check.js' },
+                        {
+                            variant: 'Variant #2: brand check in a method marked with a `vm` conditional comment',
+                            fixture: 'private-brand-check-vm-marked.js'
+                        }
+                    ].forEach(({ variant, fixture }) => {
+                        describe(variant, () => {
+                            let obfuscatedCode: string;
 
-                    before(() => {
-                        const code: string = readFileAsString(__dirname + '/fixtures/private-brand-check.js');
+                            before(() => {
+                                const code: string = readFileAsString(__dirname + `/fixtures/${fixture}`);
 
-                        obfuscatedCode = JavaScriptObfuscator.obfuscate(code, {
-                            ...NO_ADDITIONAL_NODES_PRESET,
-                            renameProperties: true,
-                            renamePropertiesMode
-                        }).getObfuscatedCode();
-                    });
+                                obfuscatedCode = JavaScriptObfuscator.obfuscate(code, {
+                                    ...NO_ADDITIONAL_NODES_PRESET,
+                                    renameProperties: true,
+                                    renamePropertiesMode
+                                }).getObfuscatedCode();
+                            });
 
-                    it('should rename the private field and its brand check to the same name', () => {
-                        assert.match(obfuscatedCode, brandCheckRegExp);
-                    });
+                            it('should rename the private field and its brand check to the same name', () => {
+                                assert.match(obfuscatedCode, brandCheckRegExp);
+                            });
 
-                    it('should evaluate the brand check', () => {
-                        assert.equal(new Function(obfuscatedCode)(), 'true,false');
+                            it('should evaluate the brand check', () => {
+                                assert.equal(new Function(obfuscatedCode)(), 'true,false');
+                            });
+                        });
                     });
                 });
             });

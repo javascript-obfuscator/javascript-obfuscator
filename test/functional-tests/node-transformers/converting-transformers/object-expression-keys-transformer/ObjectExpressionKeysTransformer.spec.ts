@@ -1293,12 +1293,11 @@ describe('ObjectExpressionKeysTransformer', () => {
             });
 
             describe('Variant #3: inside condition', () => {
+                // Object should NOT be transformed inside a condition, it's evaluated on each iteration
                 const match: string =
                     `` +
                     `var ${variableMatch};` +
-                    `var ${variableMatch} *= *{};` +
-                    `${variableMatch}\\['bar'] *= *'bar';` +
-                    `while *\\(${variableMatch} *= *${variableMatch}\\) *{}` +
+                    `while *\\(${variableMatch} *= *\\{'bar': *'bar'\\}\\) *{}` +
                     ``;
                 const regExp: RegExp = new RegExp(match);
 
@@ -2473,6 +2472,50 @@ describe('ObjectExpressionKeysTransformer', () => {
                 it('shouldn ignore object expression if it contains a new expression and the previous property value is object expression', () => {
                     assert.match(obfuscatedCode, regExp);
                 });
+            });
+        });
+
+        describe('Variant #20: object expression in the header of a loop', () => {
+            ['while', 'for'].forEach((loopType: string) => {
+                it(`should evaluate object expression on each iteration of \`${loopType}\` loop`, () => {
+                    const code: string = readFileAsString(__dirname + `/fixtures/loop-header-${loopType}.js`);
+                    const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                        ...NO_ADDITIONAL_NODES_PRESET,
+                        transformObjectKeys: true
+                    }).getObfuscatedCode();
+
+                    assert.equal(new Function(obfuscatedCode)(), '0,1,2');
+                });
+            });
+        });
+
+        describe('Variant #21: method with `super`', () => {
+            const match: string =
+                `` +
+                `const ${variableMatch} *= *{ *` +
+                `'isObject' *\\(\\) *{ *return *super\\['constructor'] *=== *Object; *} *` +
+                `}; *` +
+                `${variableMatch}\\['bar'] *= *0x1;` +
+                ``;
+            const regExp: RegExp = new RegExp(match);
+
+            let obfuscatedCode: string;
+
+            before(() => {
+                const code: string = readFileAsString(__dirname + '/fixtures/method-with-super.js');
+
+                obfuscatedCode = JavaScriptObfuscator.obfuscate(code, {
+                    ...NO_ADDITIONAL_NODES_PRESET,
+                    transformObjectKeys: true
+                }).getObfuscatedCode();
+            });
+
+            it('should keep the method in the object', () => {
+                assert.match(obfuscatedCode, regExp);
+            });
+
+            it('should correctly evaluate the method', () => {
+                assert.isTrue(new Function(obfuscatedCode)());
             });
         });
     });

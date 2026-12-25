@@ -156,7 +156,7 @@ export class ObjectExpressionKeysTransformer extends AbstractNodeTransformer {
                 parentNode.body === currentNode &&
                 !NodeGuards.isBlockStatementNode(currentNode);
 
-            if (isNonBlockLoopBody) {
+            if (isNonBlockLoopBody || ObjectExpressionKeysTransformer.isLoopHeaderNode(currentNode, parentNode)) {
                 return true;
             }
 
@@ -168,6 +168,24 @@ export class ObjectExpressionKeysTransformer extends AbstractNodeTransformer {
         }
 
         return false;
+    }
+
+    /**
+     * Test and update expressions of loops are evaluated on each iteration
+     *
+     * @param {Node} node
+     * @param {Node} parentNode
+     * @returns {boolean}
+     */
+    private static isLoopHeaderNode(node: ESTree.Node, parentNode: ESTree.Node): boolean {
+        if (NodeGuards.isForStatementNode(parentNode)) {
+            return parentNode.test === node || parentNode.update === node;
+        }
+
+        return (
+            (NodeGuards.isWhileStatementNode(parentNode) || NodeGuards.isDoWhileStatementNode(parentNode)) &&
+            parentNode.test === node
+        );
     }
 
     /**

@@ -106,12 +106,15 @@ export class RenamePropertiesTransformer extends AbstractNodeTransformer {
      * @param {Node} node
      * @param {Node} parentNode
      */
+    // eslint-disable-next-line complexity
     public prepareNode(node: ESTree.Node, parentNode: ESTree.Node): void {
         if (
             (NodeGuards.isPropertyNode(parentNode) && parentNode.key === node) ||
             (NodeGuards.isMemberExpressionNode(parentNode) && parentNode.property === node) ||
             (NodeGuards.isMethodDefinitionNode(parentNode) && parentNode.key === node) ||
-            (NodeGuards.isPropertyDefinitionNode(parentNode) && parentNode.key === node)
+            (NodeGuards.isPropertyDefinitionNode(parentNode) && parentNode.key === node) ||
+            // `#foo in bar`, the only place of a private name outside of a property
+            NodeGuards.isPrivateIdentifierNode(node)
         ) {
             NodeMetadata.set(node, { propertyKeyToRenameNode: true });
 
@@ -191,6 +194,10 @@ export class RenamePropertiesTransformer extends AbstractNodeTransformer {
      * @returns {Node}
      */
     private renameKnownPropertyNode(node: ESTree.Node, parentNode: ESTree.Node): ESTree.Node {
+        if (NodeGuards.isPrivateIdentifierNode(node)) {
+            return this.renamePropertiesReplacer.replaceKnown(node);
+        }
+
         const isPropertyLikeNode =
             NodeGuards.isPropertyNode(parentNode) ||
             NodeGuards.isPropertyDefinitionNode(parentNode) ||

@@ -1,9 +1,17 @@
 import * as acorn from 'acorn';
+import * as estraverse from '@javascript-obfuscator/estraverse';
 import * as ESTree from 'estree';
 import chalk, { Chalk } from 'chalk';
 import { importAttributesOrAssertions } from 'acorn-import-attributes';
 
 const AcornParser = acorn.Parser.extend(importAttributesOrAssertions);
+
+// `acorn-import-attributes` stores the second argument of a dynamic import in a non-standard `arguments` property,
+// `acorn` itself stores it in the `options` property as ESTree specifies
+Reflect.set(AcornParser.prototype, 'parseDynamicImport', Reflect.get(acorn.Parser.prototype, 'parseDynamicImport'));
+
+// `estraverse` visits only the `source` property by default
+estraverse.VisitorKeys.ImportExpression = ['source', 'options'];
 
 /**
  * Facade over AST parser `acorn`

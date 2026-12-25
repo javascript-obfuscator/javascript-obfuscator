@@ -48,6 +48,10 @@ declare module 'estree' {
         metadata?: FunctionExpressionNodeMetadata;
     }
 
+    interface ImportExpression extends BaseExpression {
+        options?: Expression | null;
+    }
+
     interface Program extends BaseNode {
         scope?: eslintScope.Scope | null;
     }

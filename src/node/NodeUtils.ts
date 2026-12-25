@@ -5,6 +5,7 @@ import * as ESTree from 'estree';
 import { ecmaVersion } from '../constants/EcmaVersion';
 
 import { ASTParserFacade } from '../ASTParserFacade';
+import { NodeFactory } from './NodeFactory';
 import { NodeGuards } from './NodeGuards';
 import { NodeMetadata } from './NodeMetadata';
 
@@ -58,6 +59,28 @@ export class NodeUtils {
     }
 
     /**
+     * `escodegen` prints only the `source` of a dynamic import.
+     * Before code generation, imports with options should be converted to a call expression that prints both arguments
+     *
+     * @param {T} astTree
+     * @returns {T}
+     */
+    public static convertImportExpressionsWithOptions<T extends ESTree.Node = ESTree.Node>(astTree: T): T {
+        return <T>estraverse.replace(astTree, {
+            leave: (node: ESTree.Node): ESTree.Node => {
+                if (!NodeGuards.isImportExpressionNode(node) || !node.options) {
+                    return node;
+                }
+
+                return {
+                    ...node,
+                    ...NodeFactory.callExpressionNode(NodeFactory.identifierNode('import'), [node.source, node.options])
+                };
+            }
+        });
+    }
+
+    /**
      * @param {NodeGuards[]} structure
      * @returns {string}
      */
@@ -65,7 +88,7 @@ export class NodeUtils {
         return structure.reduce((code: string, node: ESTree.Node) => {
             return (
                 code +
-                escodegen.generate(node, {
+                escodegen.generate(NodeUtils.convertImportExpressionsWithOptions(node), {
                     sourceMapWithCode: true
                 }).code
             );

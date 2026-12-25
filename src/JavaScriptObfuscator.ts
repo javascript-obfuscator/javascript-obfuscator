@@ -27,6 +27,7 @@ import { ecmaVersion } from './constants/EcmaVersion';
 
 import { ASTParserFacade } from './ASTParserFacade';
 import { NodeGuards } from './node/NodeGuards';
+import { NodeUtils } from './node/NodeUtils';
 import { Utils } from './utils/Utils';
 import { AdvertisementUtils } from './utils/AdvertisementUtils';
 
@@ -274,7 +275,10 @@ export class JavaScriptObfuscator implements IJavaScriptObfuscator {
             })
         };
 
-        const generatorOutput: IGeneratorOutput = escodegen.generate(astTree, escodegenParams);
+        const generatorOutput: IGeneratorOutput = escodegen.generate(
+            NodeUtils.convertImportExpressionsWithOptions(astTree),
+            escodegenParams
+        );
 
         generatorOutput.map = generatorOutput.map ? generatorOutput.map.toString() : '';
 

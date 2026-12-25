@@ -107,6 +107,7 @@ import './functional-tests/issues/issue1456.spec';
 import './functional-tests/issues/issue1462.spec';
 import './functional-tests/issues/issue1471.spec';
 import './functional-tests/issues/issue1472.spec';
+import './functional-tests/issues/issue1473.spec';
 import './functional-tests/issues/issue1474.spec';
 import './functional-tests/issues/issue1475.spec';
 import './functional-tests/issues/issue1476.spec';

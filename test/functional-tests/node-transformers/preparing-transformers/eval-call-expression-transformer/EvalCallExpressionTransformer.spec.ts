@@ -89,7 +89,7 @@ describe('EvalCallExpressionTransformer', () => {
         describe('Variant #1: hexadecimal number indexes type', () => {
             const stringArrayRegExp: RegExp = getStringArrayRegExp(['log', 'bar']);
             const stringArrayCallsWrapperRegExp: RegExp =
-                /eval *\('console\[_0x([a-f0-9]){4,6}\(0\)]\(_0x([a-f0-9]){4,6}\(1\)\);'\);/;
+                /eval *\('console\[_0x([a-f0-9]){4,6}\(0x0\)]\(_0x([a-f0-9]){4,6}\(0x1\)\);'\);/;
 
             let obfuscatedCode: string;
 
@@ -289,7 +289,29 @@ describe('EvalCallExpressionTransformer', () => {
         });
     });
 
-    describe('Variant #9: integration with control flow flattening', () => {
+    describe('Variant #9: string literals with characters to escape in eval', () => {
+        const code: string = readFileAsString(__dirname + '/fixtures/string-literals-escape.js');
+        const expectedResult: string[] = ['a\nb', 'it\'s', 'c\\d', 'value'];
+
+        it('should keep string values', () => {
+            const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                ...NO_ADDITIONAL_NODES_PRESET
+            }).getObfuscatedCode();
+
+            assert.deepEqual(new Function(obfuscatedCode)(), expectedResult);
+        });
+
+        it('should keep string values and property names with enabled `unicodeEscapeSequence` option', () => {
+            const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                ...NO_ADDITIONAL_NODES_PRESET,
+                unicodeEscapeSequence: true
+            }).getObfuscatedCode();
+
+            assert.deepEqual(new Function(obfuscatedCode)(), expectedResult);
+        });
+    });
+
+    describe('Variant #10: integration with control flow flattening', () => {
         const variableMatch: string = '_0x([a-f0-9]){4,6}';
         const controlFlowStorageNodeMatch: string =
             `` +

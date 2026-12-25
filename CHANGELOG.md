@@ -2,7 +2,13 @@ Change Log
 
 v5.12.3
 ---
+* Fixed `disableConsoleOutput` replacing the console methods again on every call of the function its code was placed in, which kept all previous replacements in memory. The console methods are now replaced once, when the script starts. Fixes https://github.com/javascript-obfuscator/javascript-obfuscator/issues/1489
+* Fixed the options argument of a dynamic `import()` being dropped (e.g. `import('./data.json', { with: { type: 'json' } })` became `import('./data.json')`), so JSON and CSS module imports failed at runtime. Fixes https://github.com/javascript-obfuscator/javascript-obfuscator/issues/1473
 * Fixed `controlFlowFlattening` producing invalid code for non-computed string literal keys of class members (e.g. `class Foo { 'bar'() {} }` inside a function)
+* Fixed string literals with escape sequences inside code passed to `eval` being escaped twice, which changed their values (e.g. `eval('String("\\u00e9")')` returned the text `\u00e9` instead of `é`)
+* Fixed `transformObjectKeys` moving an object literal out of a loop condition or update expression, so it was created only once (e.g. `while ((o = { a: n }).a < 3) n++;` never ended)
+* Fixed `transformObjectKeys` producing invalid code for object methods that use `super`
+* Fixed `renameProperties` producing invalid code for private brand checks: the private field was renamed, but `#foo in obj` kept the old name
 
 v5.12.2
 ---

@@ -1,5 +1,9 @@
 Change Log
 
+v5.12.3
+---
+* Fixed `controlFlowFlattening` producing invalid code for non-computed string literal keys of class members (e.g. `class Foo { 'bar'() {} }` inside a function)
+
 v5.12.2
 ---
 * CLI: passing a Pro option such as `--vm-obfuscation true` without `--pro-api-token` now prints a warning that the option is not applied and where to get an API key.

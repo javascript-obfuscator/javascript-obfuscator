@@ -12,7 +12,7 @@ v5.12.3
 
 v5.12.2
 ---
-* CLI: passing a Pro option such as `--vm-obfuscation true` without `--pro-api-token` now prints a warning that the option is not applied and where to get an API key.
+* CLI: passing a Pro option such as `--vm-obfuscation true` without `--pro-api-token` now prints a warning that the option is not applied and where to get an API key
 
 v5.12.1
 ---

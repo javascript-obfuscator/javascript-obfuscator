@@ -9,6 +9,7 @@ import { IOptions } from '../../interfaces/options/IOptions';
 import { IRandomGenerator } from '../../interfaces/utils/IRandomGenerator';
 import { IScopeIdentifiersTraverser } from '../../interfaces/node/IScopeIdentifiersTraverser';
 import { IScopeIdentifiersTraverserCallbackData } from '../../interfaces/node/IScopeIdentifiersTraverserCallbackData';
+import { IScopeThroughIdentifiersTraverserCallbackData } from '../../interfaces/node/IScopeThroughIdentifiersTraverserCallbackData';
 import { IVisitor } from '../../interfaces/node-transformers/IVisitor';
 
 import { NodeTransformer } from '../../enums/node-transformers/NodeTransformer';
@@ -17,6 +18,7 @@ import { NodeTransformationStage } from '../../enums/node-transformers/NodeTrans
 
 import { AbstractNodeTransformer } from '../AbstractNodeTransformer';
 import { NodeGuards } from '../../node/NodeGuards';
+import { NodeMetadata } from '../../node/NodeMetadata';
 
 /**
  * Preserve non-replaceable variables
@@ -62,6 +64,7 @@ export class VariablePreserveTransformer extends AbstractNodeTransformer {
         this.scopeIdentifiersTraverser = scopeIdentifiersTraverser;
 
         this.preserveScopeVariableIdentifiers = this.preserveScopeVariableIdentifiers.bind(this);
+        this.preserveScopeThroughIdentifiers = this.preserveScopeThroughIdentifiers.bind(this);
     }
 
     /**
@@ -95,9 +98,11 @@ export class VariablePreserveTransformer extends AbstractNodeTransformer {
      * @returns {NodeGuards}
      */
     public transformNode(programNode: ESTree.Program): ESTree.Node {
-        this.scopeIdentifiersTraverser.traverseScopeIdentifiers(
+        this.scopeIdentifiersTraverser.traverseScopeIdentifiers(programNode, this.preserveScopeVariableIdentifiers);
+        this.scopeIdentifiersTraverser.traverseScopeThroughIdentifiers(
             programNode,
-            this.preserveScopeVariableIdentifiers
+            this.preserveScopeThroughIdentifiers,
+            false
         );
 
         return programNode;
@@ -110,11 +115,24 @@ export class VariablePreserveTransformer extends AbstractNodeTransformer {
         const { isGlobalDeclaration, isBubblingDeclaration, variable, variableScope } = data;
 
         for (const identifier of variable.identifiers) {
-            if (isGlobalDeclaration || isBubblingDeclaration) {
+            if (isGlobalDeclaration || isBubblingDeclaration || NodeMetadata.isIgnoredNode(identifier)) {
                 this.preserveIdentifierNameForRootLexicalScope(identifier);
             } else {
                 this.preserveIdentifierNameForLexicalScope(identifier, variableScope);
             }
+        }
+    }
+
+    /**
+     * Undeclared global variables keep their names
+     *
+     * @param {IScopeThroughIdentifiersTraverserCallbackData} data
+     */
+    private preserveScopeThroughIdentifiers(data: IScopeThroughIdentifiersTraverserCallbackData): void {
+        const { reference } = data;
+
+        if (!reference.resolved) {
+            this.preserveIdentifierNameForRootLexicalScope(reference.identifier);
         }
     }
 

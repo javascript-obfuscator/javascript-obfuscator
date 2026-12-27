@@ -283,6 +283,10 @@ export class IfStatementSimplifyTransformer extends AbstractStatementSimplifyTra
         return (
             NodeGuards.isFunctionDeclarationNode(statement) ||
             /**
+             * Class declaration is not allowed outside of block at all
+             */
+            NodeGuards.isClassDeclarationNode(statement) ||
+            /**
              * Have to ignore all `IfStatement` nodes
              * Also have to ignore any nodes with a single statement as a `body`
              * Without ignore it can break following code:

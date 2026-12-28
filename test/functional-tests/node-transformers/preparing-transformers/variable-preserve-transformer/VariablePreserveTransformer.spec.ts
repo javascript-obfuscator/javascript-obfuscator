@@ -253,4 +253,34 @@ describe('VariablePreserveTransformer', () => {
             });
         });
     });
+
+    describe('Variant #5: name that is not replaced is used inside a nested function', () => {
+        const fixtures: [string, string][] = [
+            ['destructed object property with a default value', 'kept-name-default-value-1.js'],
+            ['identifier of an ignored node', 'kept-name-ignored-node-1.js'],
+            ['undeclared global variable', 'kept-name-undeclared-global-1.js']
+        ];
+
+        fixtures.forEach(([name, fixture], index) => {
+            describe(`Variant #${index + 1}: ${name}`, () => {
+                const expectedResult: number[] = [12, 1];
+
+                let result: number[];
+
+                before(() => {
+                    const code: string = readFileAsString(`${__dirname}/fixtures/${fixture}`);
+                    const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                        ...NO_ADDITIONAL_NODES_PRESET,
+                        identifierNamesGenerator: 'mangled'
+                    }).getObfuscatedCode();
+
+                    result = new Function('a', 'b', 'c', `return ${obfuscatedCode}`)(1, 5, 6);
+                });
+
+                it('should not use the same name for a variable of the outer function', () => {
+                    assert.deepEqual(result, expectedResult);
+                });
+            });
+        });
+    });
 });

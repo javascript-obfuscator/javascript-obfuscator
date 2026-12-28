@@ -93,11 +93,8 @@ export class ScopeIdentifiersTraverser implements IScopeIdentifiersTraverser {
                     continue;
                 }
 
-                const isBubblingDeclaration: boolean = variable.identifiers.some(
-                    (identifier: ESTree.Node) =>
-                        identifier.parentNode &&
-                        NodeGuards.isPropertyNode(identifier.parentNode) &&
-                        identifier.parentNode.shorthand
+                const isBubblingDeclaration: boolean = variable.identifiers.some((identifier: ESTree.Identifier) =>
+                    this.isShorthandPropertyIdentifierNode(identifier)
                 );
 
                 callback({
@@ -147,6 +144,20 @@ export class ScopeIdentifiersTraverser implements IScopeIdentifiersTraverser {
         for (const childScope of currentScope.childScopes) {
             this.traverseScopeThroughIdentifiersRecursive(rootScope, childScope, callback);
         }
+    }
+
+    /**
+     * Identifier of the `{ foo }` or `{ foo = 1 }` property
+     *
+     * @param {Identifier} identifierNode
+     * @returns {boolean}
+     */
+    private isShorthandPropertyIdentifierNode(identifierNode: ESTree.Identifier): boolean {
+        const parentNode: ESTree.Node | undefined = identifierNode.parentNode;
+        const propertyNode: ESTree.Node | undefined =
+            parentNode && NodeGuards.isAssignmentPatternNode(parentNode) ? parentNode.parentNode : parentNode;
+
+        return !!propertyNode && NodeGuards.isPropertyNode(propertyNode) && propertyNode.shorthand;
     }
 
     /**

@@ -1,5 +1,10 @@
 Change Log
 
+v5.12.4
+---
+* Fixed `mangled`, `mangled-shuffled` and `dictionary` names colliding with names that are not renamed (destructured properties with a default value, undeclared globals, names inside `javascript-obfuscator:disable`), so the code used the wrong variable
+* Fixed `simplify` producing invalid code for a class as the only statement of an `if` branch
+
 v5.12.3
 ---
 * Fixed `disableConsoleOutput` replacing the console methods again on every call of the function its code was placed in, which kept all previous replacements in memory. The console methods are now replaced once, when the script starts. Fixes https://github.com/javascript-obfuscator/javascript-obfuscator/issues/1489

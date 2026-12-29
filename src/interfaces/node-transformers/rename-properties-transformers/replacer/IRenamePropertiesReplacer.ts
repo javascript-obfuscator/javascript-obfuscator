@@ -7,6 +7,11 @@ export interface IRenamePropertiesReplacer {
     excludePropertyName(propertyName: string): void;
 
     /**
+     * @param {string} propertyName
+     */
+    preserveReservedPropertyName(propertyName: string): void;
+
+    /**
      * @param {ESTree.Identifier | ESTree.Literal | ESTree.PrivateIdentifier} node
      * @returns {ESTree.Identifier | ESTree.Literal | ESTree.PrivateIdentifier}
      */

@@ -40,6 +40,13 @@ export class RenamePropertiesReplacer implements IRenamePropertiesReplacer {
     private readonly excludedPropertyNames: Set<string> = new Set();
 
     /**
+     * Reserved names that are used as property names in the code
+     *
+     * @type {Set<string>}
+     */
+    private readonly preservedPropertyNames: Set<string> = new Set();
+
+    /**
      * @type {IPropertyIdentifierNamesCacheStorage}
      */
     private readonly propertyIdentifierNamesCacheStorage: IPropertyIdentifierNamesCacheStorage;
@@ -77,6 +84,18 @@ export class RenamePropertiesReplacer implements IRenamePropertiesReplacer {
      */
     public excludePropertyName(propertyName: string): void {
         this.excludedPropertyNames.add(propertyName);
+    }
+
+    /**
+     * Prevents generation of a new name that is equal to a name that will not be renamed.
+     * Should be called before the first renaming, because such a name can be used after a renamed one
+     *
+     * @param {string} propertyName
+     */
+    public preserveReservedPropertyName(propertyName: string): void {
+        if (this.isReservedName(propertyName)) {
+            this.preservedPropertyNames.add(propertyName);
+        }
     }
 
     /**
@@ -164,7 +183,13 @@ export class RenamePropertiesReplacer implements IRenamePropertiesReplacer {
             return renamedPropertyName;
         }
 
-        renamedPropertyName = this.identifierNamesGenerator.generateNext();
+        do {
+            renamedPropertyName = this.identifierNamesGenerator.generateNext();
+        } while (
+            this.preservedPropertyNames.has(renamedPropertyName) ||
+            this.excludedPropertyNames.has(renamedPropertyName)
+        );
+
         this.propertyNamesMap.set(propertyName, renamedPropertyName);
 
         if (this.options.identifierNamesCache) {

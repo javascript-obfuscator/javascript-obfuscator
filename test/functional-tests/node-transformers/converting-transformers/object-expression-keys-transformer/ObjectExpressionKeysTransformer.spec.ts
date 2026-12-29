@@ -2518,5 +2518,22 @@ describe('ObjectExpressionKeysTransformer', () => {
                 assert.isTrue(new Function(obfuscatedCode)());
             });
         });
+
+        describe('Variant #22: object expression in the test of a switch case', () => {
+            [
+                { fixtureName: 'switch-case-test-call-argument', expectedResult: 2 },
+                { fixtureName: 'switch-case-test-object', expectedResult: 2 }
+            ].forEach(({ fixtureName, expectedResult }) => {
+                it(`should keep object expression inside the test: ${fixtureName}`, () => {
+                    const code: string = readFileAsString(__dirname + `/fixtures/${fixtureName}.js`);
+                    const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                        ...NO_ADDITIONAL_NODES_PRESET,
+                        transformObjectKeys: true
+                    }).getObfuscatedCode();
+
+                    assert.equal(new Function(obfuscatedCode)(), expectedResult);
+                });
+            });
+        });
     });
 });

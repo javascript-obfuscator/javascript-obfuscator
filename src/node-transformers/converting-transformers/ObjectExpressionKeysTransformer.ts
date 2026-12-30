@@ -10,6 +10,7 @@ import { IOptions } from '../../interfaces/options/IOptions';
 import { IRandomGenerator } from '../../interfaces/utils/IRandomGenerator';
 import { IVisitor } from '../../interfaces/node-transformers/IVisitor';
 
+import { NodeType } from '../../enums/node/NodeType';
 import { NodeTransformationStage } from '../../enums/node-transformers/NodeTransformationStage';
 import { ObjectExpressionExtractor } from '../../enums/node-transformers/converting-transformers/properties-extractors/ObjectExpressionExtractor';
 
@@ -124,7 +125,11 @@ export class ObjectExpressionKeysTransformer extends AbstractNodeTransformer {
                 objectExpressionHostStatement
             ) ||
             ObjectExpressionKeysTransformer.isProhibitedSequenceExpression(objectExpressionNode) ||
-            ObjectExpressionKeysTransformer.isProhibitedLoopBody(objectExpressionNode)
+            ObjectExpressionKeysTransformer.isProhibitedLoopBody(objectExpressionNode) ||
+            ObjectExpressionKeysTransformer.isProhibitedConditionalEvaluation(
+                objectExpressionNode,
+                objectExpressionHostStatement
+            )
         ) {
             return true;
         }
@@ -186,6 +191,88 @@ export class ObjectExpressionKeysTransformer extends AbstractNodeTransformer {
             (NodeGuards.isWhileStatementNode(parentNode) || NodeGuards.isDoWhileStatementNode(parentNode)) &&
             parentNode.test === node
         );
+    }
+
+    /**
+     * Extracted object is always evaluated, so an object that is evaluated only under some condition
+     * can be extracted only when evaluation of its values is not able to throw or to have side effects
+     *
+     * @param {ObjectExpression} objectExpressionNode
+     * @param {Statement} objectExpressionHostStatement
+     * @returns {boolean}
+     */
+    private static isProhibitedConditionalEvaluation(
+        objectExpressionNode: ESTree.ObjectExpression,
+        objectExpressionHostStatement: ESTree.Statement
+    ): boolean {
+        let currentNode: ESTree.Node = objectExpressionNode;
+
+        while (currentNode !== objectExpressionHostStatement && currentNode.parentNode) {
+            if (ObjectExpressionKeysTransformer.isConditionallyEvaluatedNode(currentNode, currentNode.parentNode)) {
+                return !ObjectExpressionKeysTransformer.isStaticNode(objectExpressionNode);
+            }
+
+            currentNode = currentNode.parentNode;
+        }
+
+        return false;
+    }
+
+    /**
+     * @param {Node} node
+     * @param {Node} parentNode
+     * @returns {boolean}
+     */
+    private static isConditionallyEvaluatedNode(node: ESTree.Node, parentNode: ESTree.Node): boolean {
+        if (NodeGuards.isConditionalExpressionNode(parentNode) || NodeGuards.isIfStatementNode(parentNode)) {
+            return parentNode.test !== node;
+        }
+
+        if (NodeGuards.isLogicalExpressionNode(parentNode) || NodeGuards.isAssignmentPatternNode(parentNode)) {
+            return parentNode.right === node;
+        }
+
+        if (NodeGuards.isAssignmentExpressionNode(parentNode)) {
+            return ['&&=', '||=', '??='].includes(parentNode.operator);
+        }
+
+        return NodeGuards.isChainExpressionNode(parentNode);
+    }
+
+    /**
+     * @param {Node} node
+     * @returns {boolean}
+     */
+    private static isStaticNode(node: ESTree.Node): boolean {
+        let isStaticNode: boolean = true;
+
+        estraverse.traverse(node, {
+            enter: (childNode: ESTree.Node, parentNode: ESTree.Node | null): estraverse.VisitorOption | void => {
+                if (NodeGuards.isFunctionNode(childNode)) {
+                    return estraverse.VisitorOption.Skip;
+                }
+
+                const isPropertyKey: boolean =
+                    !!parentNode &&
+                    NodeGuards.isPropertyNode(parentNode) &&
+                    parentNode.key === childNode &&
+                    !parentNode.computed;
+
+                if (
+                    !isPropertyKey &&
+                    !NodeGuards.isObjectExpressionNode(childNode) &&
+                    !NodeGuards.isPropertyNode(childNode) &&
+                    !NodeGuards.isLiteralNode(childNode) &&
+                    childNode.type !== NodeType.ArrayExpression
+                ) {
+                    isStaticNode = false;
+
+                    return estraverse.VisitorOption.Break;
+                }
+            }
+        });
+
+        return isStaticNode;
     }
 
     /**

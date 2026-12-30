@@ -513,6 +513,41 @@ describe('DeadCodeInjectionTransformer', () => {
                     assert.equal(privateIdentifierMatchesLength, expectedPrivateIdentifierMatchesLength);
                 });
             });
+
+            describe('Variant #8 - `new.target` in block statement', () => {
+                const samplesCount: number = 50;
+                const newTargetRegExp: RegExp = /new\.target/g;
+                const expectedResult: string = 'true,2,9';
+
+                const newTargetMatchesLengths: Set<number> = new Set();
+                const results: Set<string> = new Set();
+
+                before(() => {
+                    const code: string = readFileAsString(__dirname + '/fixtures/new-target.js');
+
+                    for (let i = 0; i < samplesCount; i++) {
+                        const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                            ...NO_ADDITIONAL_NODES_PRESET,
+                            deadCodeInjection: true,
+                            deadCodeInjectionThreshold: 1,
+                            stringArray: true,
+                            stringArrayThreshold: 1,
+                            seed: i + 1
+                        }).getObfuscatedCode();
+
+                        newTargetMatchesLengths.add((obfuscatedCode.match(newTargetRegExp) ?? []).length);
+                        results.add(new Function(`let result; ${obfuscatedCode}; return result;`)());
+                    }
+                });
+
+                it("match #1: shouldn't use `new.target` in dead code", () => {
+                    assert.deepEqual([...newTargetMatchesLengths], [1]);
+                });
+
+                it('match #2: should produce correct code', () => {
+                    assert.deepEqual([...results], [expectedResult]);
+                });
+            });
         });
 
         describe('Variant #5 - chance of `IfStatement` variant', () => {
@@ -1060,6 +1095,34 @@ describe('DeadCodeInjectionTransformer', () => {
 
             it("match #1: shouldn't add dead code to the eval call expression", () => {
                 assert.notMatch(obfuscatedCode, evalWithDeadCodeRegExp);
+            });
+        });
+
+        describe('Variant #14 - block statements inside static initialization block', () => {
+            const samplesCount: number = 50;
+            const expectedResult: string = '0,1,3,5';
+
+            const results: Set<string> = new Set();
+
+            before(() => {
+                const code: string = readFileAsString(__dirname + '/fixtures/static-block.js');
+
+                for (let i = 0; i < samplesCount; i++) {
+                    const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                        ...NO_ADDITIONAL_NODES_PRESET,
+                        deadCodeInjection: true,
+                        deadCodeInjectionThreshold: 1,
+                        stringArray: true,
+                        stringArrayThreshold: 1,
+                        seed: i + 1
+                    }).getObfuscatedCode();
+
+                    results.add(eval(obfuscatedCode));
+                }
+            });
+
+            it("shouldn't add `return` statements to static initialization block", () => {
+                assert.deepEqual([...results], [expectedResult]);
             });
         });
     });

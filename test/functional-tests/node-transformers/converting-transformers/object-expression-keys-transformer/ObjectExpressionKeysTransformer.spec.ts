@@ -2566,5 +2566,17 @@ describe('ObjectExpressionKeysTransformer', () => {
                 assert.match(obfuscatedCode, /\['increment'] *= *\(\) *=>/);
             });
         });
+
+        describe('Variant #24: object expression that is not always evaluated', () => {
+            it('should not evaluate property values of the object expression in advance', () => {
+                const code: string = readFileAsString(__dirname + '/fixtures/conditional-evaluation.js');
+                const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                    ...NO_ADDITIONAL_NODES_PRESET,
+                    transformObjectKeys: true
+                }).getObfuscatedCode();
+
+                assert.equal(new Function(obfuscatedCode)(), new Function(code)());
+            });
+        });
     });
 });

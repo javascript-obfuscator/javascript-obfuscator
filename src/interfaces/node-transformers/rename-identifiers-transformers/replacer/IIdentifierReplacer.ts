@@ -6,8 +6,13 @@ export interface IIdentifierReplacer {
     /**
      * @param {Identifier} identifierNode
      * @param {TNodeWithLexicalScope} lexicalScopeNode
+     * @param {boolean} isGlobalScopeVariable
      */
-    storeGlobalName(identifierNode: ESTree.Identifier, lexicalScopeNode: TNodeWithLexicalScope): void;
+    storeGlobalName(
+        identifierNode: ESTree.Identifier,
+        lexicalScopeNode: TNodeWithLexicalScope,
+        isGlobalScopeVariable: boolean
+    ): void;
 
     /**
      * @param {Identifier} identifierNode

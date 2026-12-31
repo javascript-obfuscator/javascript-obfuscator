@@ -61,14 +61,14 @@ export class BlockStatementControlFlowTransformer extends AbstractNodeTransforme
     private static isProhibitedStatementNode(node: ESTree.Node): boolean {
         const isBreakOrContinueStatement: boolean =
             NodeGuards.isBreakStatementNode(node) || NodeGuards.isContinueStatementNode(node);
-        const isVariableDeclarationWithLetOrConstKind: boolean =
-            NodeGuards.isVariableDeclarationNode(node) && (node.kind === 'const' || node.kind === 'let');
+        const isBlockScopedVariableDeclaration: boolean =
+            NodeGuards.isVariableDeclarationNode(node) && node.kind !== 'var';
         const isClassDeclaration: boolean = NodeGuards.isClassDeclarationNode(node);
 
         return (
             NodeGuards.isFunctionDeclarationNode(node) ||
             isBreakOrContinueStatement ||
-            isVariableDeclarationWithLetOrConstKind ||
+            isBlockScopedVariableDeclaration ||
             isClassDeclaration
         );
     }

@@ -601,6 +601,27 @@ describe('RenamePropertiesTransformer', () => {
                     assert.match(obfuscatedCode, regExp);
                 });
             });
+
+            describe('Variant #3: Prevent generation of the property names that are equal to the names that are not renamed', () => {
+                [
+                    { variant: 'names of string literals', renamePropertiesMode: RenamePropertiesMode.Safe },
+                    { variant: 'reserved DOM properties', renamePropertiesMode: RenamePropertiesMode.Unsafe }
+                ].forEach(({ variant, renamePropertiesMode }) => {
+                    it(`should keep values of all properties: ${variant}`, () => {
+                        const code: string = readFileAsString(
+                            __dirname + '/fixtures/not-renamed-names-after-renamed.js'
+                        );
+                        const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                            ...NO_ADDITIONAL_NODES_PRESET,
+                            renameProperties: true,
+                            renamePropertiesMode,
+                            identifierNamesGenerator: IdentifierNamesGenerator.MangledIdentifierNamesGenerator
+                        }).getObfuscatedCode();
+
+                        assert.equal(new Function(obfuscatedCode)(), '1,2,3,4,a,b');
+                    });
+                });
+            });
         });
 
         describe('Property identifier names from property identifier names cache', () => {

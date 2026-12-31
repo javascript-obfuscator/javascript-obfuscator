@@ -1948,10 +1948,11 @@ describe('ObjectExpressionKeysTransformer', () => {
             const match: string =
                 `` +
                 `const ${variableMatch} *= *{ *` +
+                `\'bar\' *: *0x1, *` +
                 `get \'baz\' *\\(\\) *{ *return 0x2; *}, *` +
                 `set \'bark\' *\\(${variableMatch}\\) *{ *this\\[\'bark\'] *= *${variableMatch}; *} *` +
                 `}; *` +
-                `${variableMatch}\\[\'bar\'] *= *0x1;` +
+                `${variableMatch}\\[\'eagle\'] *= *0x3;` +
                 ``;
             const regExp: RegExp = new RegExp(match);
 
@@ -1968,6 +1969,16 @@ describe('ObjectExpressionKeysTransformer', () => {
 
             it('should keep property nodes with `get` and `set` kind in the object', () => {
                 assert.match(obfuscatedCode, regExp);
+            });
+
+            it('should keep values and order of properties before a property that stays in the object', () => {
+                const code: string = readFileAsString(__dirname + '/fixtures/properties-order.js');
+                const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                    ...NO_ADDITIONAL_NODES_PRESET,
+                    transformObjectKeys: true
+                }).getObfuscatedCode();
+
+                assert.equal(new Function(obfuscatedCode)(), new Function(code)());
             });
         });
 
@@ -2519,7 +2530,24 @@ describe('ObjectExpressionKeysTransformer', () => {
             });
         });
 
-        describe('Variant #22: property values with side effects', () => {
+        describe('Variant #22: object expression in the test of a switch case', () => {
+            [
+                { fixtureName: 'switch-case-test-call-argument', expectedResult: 2 },
+                { fixtureName: 'switch-case-test-object', expectedResult: 2 }
+            ].forEach(({ fixtureName, expectedResult }) => {
+                it(`should keep object expression inside the test: ${fixtureName}`, () => {
+                    const code: string = readFileAsString(__dirname + `/fixtures/${fixtureName}.js`);
+                    const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                        ...NO_ADDITIONAL_NODES_PRESET,
+                        transformObjectKeys: true
+                    }).getObfuscatedCode();
+
+                    assert.equal(new Function(obfuscatedCode)(), expectedResult);
+                });
+            });
+        });
+
+        describe('Variant #23: property values with side effects', () => {
             let code: string, obfuscatedCode: string;
 
             before(() => {

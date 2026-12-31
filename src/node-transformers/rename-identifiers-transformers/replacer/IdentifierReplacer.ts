@@ -73,8 +73,13 @@ export class IdentifierReplacer implements IIdentifierReplacer {
      *
      * @param {Node} identifierNode
      * @param {TNodeWithLexicalScope} lexicalScopeNode
+     * @param {boolean} isGlobalScopeVariable
      */
-    public storeGlobalName(identifierNode: ESTree.Identifier, lexicalScopeNode: TNodeWithLexicalScope): void {
+    public storeGlobalName(
+        identifierNode: ESTree.Identifier,
+        lexicalScopeNode: TNodeWithLexicalScope,
+        isGlobalScopeVariable: boolean
+    ): void {
         const identifierName: string = identifierNode.name;
 
         if (IdentifierReplacer.isReservedName(identifierName, this.options.reservedNames)) {
@@ -88,8 +93,9 @@ export class IdentifierReplacer implements IIdentifierReplacer {
         namesMap.set(identifierName, newIdentifierName);
         this.blockScopesMap.set(lexicalScopeNode, namesMap);
 
-        // Have to write all global identifier names to the identifier names cache storage
-        if (this.options.identifierNamesCache) {
+        // Have to write all global identifier names to the identifier names cache storage,
+        // except names that aren't visible to other scripts
+        if (this.options.identifierNamesCache && isGlobalScopeVariable) {
             this.identifierNamesCacheStorage.set(identifierName, newIdentifierName);
         }
     }

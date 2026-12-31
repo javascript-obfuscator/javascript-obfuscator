@@ -30,6 +30,15 @@ export class ScopeIdentifiersTraverser implements IScopeIdentifiersTraverser {
     private static readonly globalScopeNames: string[] = ['global', 'module'];
 
     /**
+     * @type {string[]}
+     */
+    private static readonly exportDeclarationTypes: string[] = [
+        'ExportAllDeclaration',
+        'ExportDefaultDeclaration',
+        'ExportNamedDeclaration'
+    ];
+
+    /**
      * @type {IScopeAnalyzer}
      */
     private readonly scopeAnalyzer: IScopeAnalyzer;
@@ -86,6 +95,7 @@ export class ScopeIdentifiersTraverser implements IScopeIdentifiersTraverser {
             ? variableScope.block
             : null;
         const isGlobalDeclaration: boolean = ScopeIdentifiersTraverser.globalScopeNames.includes(variableScope.type);
+        const isGlobalScopeVariable: boolean = currentScope.type === 'global' && !this.isModuleScope(currentScope);
 
         if (variableLexicalScopeNode) {
             for (const variable of currentScope.variables) {
@@ -100,6 +110,7 @@ export class ScopeIdentifiersTraverser implements IScopeIdentifiersTraverser {
                 callback({
                     isGlobalDeclaration,
                     isBubblingDeclaration,
+                    isGlobalScopeVariable,
                     rootScope,
                     variable,
                     variableScope,
@@ -144,6 +155,21 @@ export class ScopeIdentifiersTraverser implements IScopeIdentifiersTraverser {
         for (const childScope of currentScope.childScopes) {
             this.traverseScopeThroughIdentifiersRecursive(rootScope, childScope, callback);
         }
+    }
+
+    /**
+     * Module without imports is analyzed as a script, so its top level scope is `global` too
+     *
+     * @param {Scope} globalScope
+     * @returns {boolean}
+     */
+    private isModuleScope(globalScope: eslintScope.Scope): boolean {
+        return (
+            NodeGuards.isProgramNode(globalScope.block) &&
+            globalScope.block.body.some((node: ESTree.Node) =>
+                ScopeIdentifiersTraverser.exportDeclarationTypes.includes(node.type)
+            )
+        );
     }
 
     /**

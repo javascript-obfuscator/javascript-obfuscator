@@ -100,7 +100,7 @@ export class ScopeIdentifiersTransformer extends AbstractNodeTransformer {
         this.scopeIdentifiersTraverser.traverseScopeIdentifiers(
             programNode,
             (data: IScopeIdentifiersTraverserCallbackData) => {
-                const { isGlobalDeclaration, variable, variableLexicalScopeNode } = data;
+                const { isGlobalDeclaration, isGlobalScopeVariable, variable, variableLexicalScopeNode } = data;
 
                 if (!this.options.renameGlobals && isGlobalDeclaration) {
                     const isImportBindingOrCatchClauseIdentifier: boolean = variable.defs.every(
@@ -114,7 +114,12 @@ export class ScopeIdentifiersTransformer extends AbstractNodeTransformer {
                     }
                 }
 
-                this.transformScopeVariableIdentifiers(variable, variableLexicalScopeNode, isGlobalDeclaration);
+                this.transformScopeVariableIdentifiers(
+                    variable,
+                    variableLexicalScopeNode,
+                    isGlobalDeclaration,
+                    isGlobalScopeVariable
+                );
             },
             false
         );
@@ -126,11 +131,13 @@ export class ScopeIdentifiersTransformer extends AbstractNodeTransformer {
      * @param {Variable} variable
      * @param {TNodeWithLexicalScope} lexicalScopeNode
      * @param {boolean} isGlobalDeclaration
+     * @param {boolean} isGlobalScopeVariable
      */
     private transformScopeVariableIdentifiers(
         variable: eslintScope.Variable,
         lexicalScopeNode: TNodeWithLexicalScope,
-        isGlobalDeclaration: boolean
+        isGlobalDeclaration: boolean,
+        isGlobalScopeVariable: boolean
     ): void {
         const firstIdentifier: ESTree.Identifier | null = variable.identifiers[0] ?? null;
 
@@ -142,7 +149,7 @@ export class ScopeIdentifiersTransformer extends AbstractNodeTransformer {
             return;
         }
 
-        this.storeIdentifierName(firstIdentifier, lexicalScopeNode, isGlobalDeclaration);
+        this.storeIdentifierName(firstIdentifier, lexicalScopeNode, isGlobalDeclaration, isGlobalScopeVariable);
         this.replaceIdentifierName(firstIdentifier, lexicalScopeNode, variable);
     }
 
@@ -150,14 +157,16 @@ export class ScopeIdentifiersTransformer extends AbstractNodeTransformer {
      * @param {Identifier} identifierNode
      * @param {TNodeWithLexicalScope} lexicalScopeNode
      * @param {boolean} isGlobalDeclaration
+     * @param {boolean} isGlobalScopeVariable
      */
     private storeIdentifierName(
         identifierNode: ESTree.Identifier,
         lexicalScopeNode: TNodeWithLexicalScope,
-        isGlobalDeclaration: boolean
+        isGlobalDeclaration: boolean,
+        isGlobalScopeVariable: boolean
     ): void {
         if (isGlobalDeclaration) {
-            this.identifierReplacer.storeGlobalName(identifierNode, lexicalScopeNode);
+            this.identifierReplacer.storeGlobalName(identifierNode, lexicalScopeNode, isGlobalScopeVariable);
         } else {
             this.identifierReplacer.storeLocalName(identifierNode, lexicalScopeNode);
         }

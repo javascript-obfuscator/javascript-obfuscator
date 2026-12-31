@@ -1173,6 +1173,91 @@ describe('JavaScriptObfuscator', () => {
                     assert.deepEqual(identifierNamesCache, expectedIdentifierNamesCache);
                 });
             });
+
+            describe('Variant #5: names that are not visible to other scripts', () => {
+                const expectedIdentifierNamesCache: TIdentifierNamesCache = {
+                    globalIdentifiers: {
+                        foo: 'a',
+                        bar: 'b',
+                        baz: 'c'
+                    },
+                    propertyIdentifiers: {}
+                };
+
+                let identifierNamesCache: TIdentifierNamesCache;
+
+                beforeEach(() => {
+                    const code: string = readFileAsString(__dirname + '/fixtures/identifier-names-cache-3.js');
+
+                    identifierNamesCache = JavaScriptObfuscator.obfuscate(code, {
+                        ...NO_ADDITIONAL_NODES_PRESET,
+                        renameGlobals: true,
+                        identifierNamesCache: {
+                            globalIdentifiers: {},
+                            propertyIdentifiers: {}
+                        },
+                        identifierNamesGenerator: IdentifierNamesGenerator.MangledIdentifierNamesGenerator
+                    }).getIdentifierNamesCache();
+                });
+
+                it('Match #1: should write only names of variables of the global scope', () => {
+                    assert.deepEqual(identifierNamesCache, expectedIdentifierNamesCache);
+                });
+            });
+
+            describe('Variant #6: module without imports', () => {
+                const expectedIdentifierNamesCache: TIdentifierNamesCache = {
+                    globalIdentifiers: {},
+                    propertyIdentifiers: {}
+                };
+
+                let identifierNamesCache: TIdentifierNamesCache;
+
+                beforeEach(() => {
+                    const code: string = readFileAsString(__dirname + '/fixtures/identifier-names-cache-6.js');
+
+                    identifierNamesCache = JavaScriptObfuscator.obfuscate(code, {
+                        ...NO_ADDITIONAL_NODES_PRESET,
+                        renameGlobals: true,
+                        identifierNamesCache: {
+                            globalIdentifiers: {},
+                            propertyIdentifiers: {}
+                        }
+                    }).getIdentifierNamesCache();
+                });
+
+                it('should not write names of variables of the module', () => {
+                    assert.deepEqual(identifierNamesCache, expectedIdentifierNamesCache);
+                });
+            });
+
+            describe('Variant #7: import binding with the same name as a global variable in the next source code', () => {
+                const regExp: RegExp = /const isProduction *= *process\.env\.NODE_ENV *=== *'production';/;
+
+                let obfuscatedCode: string;
+
+                beforeEach(() => {
+                    const code1: string = readFileAsString(__dirname + '/fixtures/identifier-names-cache-4.js');
+                    const code2: string = readFileAsString(__dirname + '/fixtures/identifier-names-cache-5.js');
+
+                    const identifierNamesCache: TIdentifierNamesCache = JavaScriptObfuscator.obfuscate(code1, {
+                        ...NO_ADDITIONAL_NODES_PRESET,
+                        identifierNamesCache: {
+                            globalIdentifiers: {},
+                            propertyIdentifiers: {}
+                        }
+                    }).getIdentifierNamesCache();
+
+                    obfuscatedCode = JavaScriptObfuscator.obfuscate(code2, {
+                        ...NO_ADDITIONAL_NODES_PRESET,
+                        identifierNamesCache
+                    }).getObfuscatedCode();
+                });
+
+                it('should not rename the global variable', () => {
+                    assert.match(obfuscatedCode, regExp);
+                });
+            });
         });
 
         describe('3.5k variables', function () {

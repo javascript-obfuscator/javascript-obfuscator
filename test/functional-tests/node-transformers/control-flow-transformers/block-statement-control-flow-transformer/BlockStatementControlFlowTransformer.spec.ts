@@ -609,6 +609,69 @@ describe('BlockStatementControlFlowTransformer', function () {
             });
         });
 
+        describe('Variant #20: block statement contain variable declaration with `using` kind', () => {
+            const statementRegExp: RegExp =
+                /^\(function *\( *\) *\{ *using _0x([a-f0-9]){4,6} *= *null; *console\['log'\]\(0x1\);/;
+
+            let obfuscatedCode: string;
+
+            before(() => {
+                const code: string = readFileAsString(__dirname + '/fixtures/using-declaration.js');
+
+                obfuscatedCode = JavaScriptObfuscator.obfuscate(code, {
+                    ...NO_ADDITIONAL_NODES_PRESET,
+                    controlFlowFlattening: true,
+                    controlFlowFlatteningThreshold: 1
+                }).getObfuscatedCode();
+            });
+
+            it("shouldn't transform block statement", () => {
+                assert.match(obfuscatedCode, statementRegExp);
+            });
+        });
+
+        describe('Variant #21: block statement contain variable declaration with `await using` kind', () => {
+            const statementRegExp: RegExp =
+                /^\(async *function *\( *\) *\{ *await using _0x([a-f0-9]){4,6} *= *null; *console\['log'\]\(0x1\);/;
+
+            let obfuscatedCode: string;
+
+            before(() => {
+                const code: string = readFileAsString(__dirname + '/fixtures/await-using-declaration.js');
+
+                obfuscatedCode = JavaScriptObfuscator.obfuscate(code, {
+                    ...NO_ADDITIONAL_NODES_PRESET,
+                    controlFlowFlattening: true,
+                    controlFlowFlatteningThreshold: 1
+                }).getObfuscatedCode();
+            });
+
+            it("shouldn't transform block statement", () => {
+                assert.match(obfuscatedCode, statementRegExp);
+            });
+        });
+
+        describe('Variant #22: block statement contain variable declaration with `var` kind', () => {
+            const switchCaseRegExp: RegExp =
+                /switch *\(_0x([a-f0-9]){4,6}\[_0x([a-f0-9]){4,6}\+\+\]\) *\{.*case *'[0-5]': *var _0x([a-f0-9]){4,6} *= *0x1; *continue;/;
+
+            let obfuscatedCode: string;
+
+            before(() => {
+                const code: string = readFileAsString(__dirname + '/fixtures/var-declaration.js');
+
+                obfuscatedCode = JavaScriptObfuscator.obfuscate(code, {
+                    ...NO_ADDITIONAL_NODES_PRESET,
+                    controlFlowFlattening: true,
+                    controlFlowFlatteningThreshold: 1
+                }).getObfuscatedCode();
+            });
+
+            it('should transform block statement', () => {
+                assert.match(obfuscatedCode, switchCaseRegExp);
+            });
+        });
+
         describe('Prevailing kind of variables', () => {
             describe('`var` kind', () => {
                 let obfuscatedCode: string;

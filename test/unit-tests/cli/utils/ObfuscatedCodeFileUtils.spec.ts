@@ -201,6 +201,86 @@ describe('obfuscatedCodeFileUtils', () => {
             });
         });
 
+        describe('Dots in directory names', () => {
+            describe('Variant #1: no output path, directory name with dot', () => {
+                let outputCodePath: string;
+
+                before(() => {
+                    const obfuscatedCodeFileUtils: ObfuscatedCodeFileUtils = new ObfuscatedCodeFileUtils(
+                        path.join('john.doe', 'app.js'),
+                        {}
+                    );
+                    outputCodePath = obfuscatedCodeFileUtils.getOutputCodePath(path.join('john.doe', 'app.js'));
+                });
+
+                it('should return correct output path', () => {
+                    assert.equal(outputCodePath, path.join('john.doe', 'app-obfuscated.js'));
+                });
+            });
+
+            describe('Variant #2: no output path, directory and file names with several dots', () => {
+                let outputCodePath: string;
+
+                before(() => {
+                    const obfuscatedCodeFileUtils: ObfuscatedCodeFileUtils = new ObfuscatedCodeFileUtils(
+                        path.join('.next', 'app.min.js'),
+                        {}
+                    );
+                    outputCodePath = obfuscatedCodeFileUtils.getOutputCodePath(path.join('.next', 'app.min.js'));
+                });
+
+                it('should return correct output path', () => {
+                    assert.equal(outputCodePath, path.join('.next', 'app-obfuscated.min.js'));
+                });
+            });
+
+            describe('Variant #3: no output path, file name with leading dot', () => {
+                let outputCodePath: string;
+
+                before(() => {
+                    const obfuscatedCodeFileUtils: ObfuscatedCodeFileUtils = new ObfuscatedCodeFileUtils(
+                        path.join('.config.js'),
+                        {}
+                    );
+                    outputCodePath = obfuscatedCodeFileUtils.getOutputCodePath(path.join('.config.js'));
+                });
+
+                it('should return correct output path', () => {
+                    assert.equal(outputCodePath, path.join('.config-obfuscated.js'));
+                });
+            });
+
+            describe('Variant #4: input directory `.`, nested directory name with dot', () => {
+                let outputCodePath: string;
+
+                before(() => {
+                    const obfuscatedCodeFileUtils: ObfuscatedCodeFileUtils = new ObfuscatedCodeFileUtils('.', {
+                        output: 'output'
+                    });
+                    outputCodePath = obfuscatedCodeFileUtils.getOutputCodePath(path.join('lib.v2', 'app.js'));
+                });
+
+                it('should keep the directory name', () => {
+                    assert.equal(outputCodePath, path.join('output', 'lib.v2', 'app.js'));
+                });
+            });
+
+            describe('Variant #5: input directory `.`, nested directory name with leading dot', () => {
+                let outputCodePath: string;
+
+                before(() => {
+                    const obfuscatedCodeFileUtils: ObfuscatedCodeFileUtils = new ObfuscatedCodeFileUtils('.', {
+                        output: 'output'
+                    });
+                    outputCodePath = obfuscatedCodeFileUtils.getOutputCodePath(path.join('.well-known', 'app.js'));
+                });
+
+                it('should keep the directory name', () => {
+                    assert.equal(outputCodePath, path.join('output', '.well-known', 'app.js'));
+                });
+            });
+        });
+
         describe('Variant #5: Win32 environment', () => {
             const baseDirnamePath: string = __dirname;
 

@@ -1,5 +1,9 @@
 Change Log
 
+v5.12.6
+---
+* Fixed CLI output paths when a directory name has a dot: without `--output`, `john.doe/app.js` was written to `john-obfuscated.doe/app.js`, and `javascript-obfuscator . --output out` wrote files of a `lib.v2` directory to `out/libv2`
+
 v5.12.5
 ---
 * Fixed `transformObjectKeys` changing the order of keys and which value is kept for a repeated key, when the object also has getters, setters or computed keys

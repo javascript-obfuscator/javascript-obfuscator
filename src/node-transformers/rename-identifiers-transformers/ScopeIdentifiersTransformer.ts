@@ -207,7 +207,7 @@ export class ScopeIdentifiersTransformer extends AbstractNodeTransformer {
             !this.isProhibitedClassDeclarationNameIdentifierNode(variable, identifierNode, parentNode) &&
             !this.isProhibitedExportNamedClassDeclarationIdentifierNode(identifierNode, parentNode) &&
             !this.isProhibitedExportNamedFunctionDeclarationIdentifierNode(identifierNode, parentNode) &&
-            !this.isProhibitedExportNamedVariableDeclarationIdentifierNode(identifierNode, parentNode) &&
+            !this.isProhibitedExportNamedVariableDeclarationIdentifierNode(variable) &&
             !this.isProhibitedImportSpecifierNode(identifierNode, parentNode) &&
             !this.isProhibitedVariableNameUsedInObjectPatternNode(variable, identifierNode, lexicalScopeNode) &&
             !NodeGuards.isLabelIdentifierNode(identifierNode, parentNode)
@@ -267,22 +267,22 @@ export class ScopeIdentifiersTransformer extends AbstractNodeTransformer {
     }
 
     /**
-     * @param {Identifier} identifierNode
-     * @param {Node} parentNode
-     * @returns {identifierNode is Identifier}
+     * Names of all exported variables should be kept, including variables declared by a destructuring pattern
+     *
+     * @param {Variable} variable
+     * @returns {boolean}
      */
-    private isProhibitedExportNamedVariableDeclarationIdentifierNode(
-        identifierNode: ESTree.Identifier,
-        parentNode: ESTree.Node
-    ): identifierNode is ESTree.Identifier {
-        return (
-            NodeGuards.isVariableDeclaratorNode(parentNode) &&
-            parentNode.id === identifierNode &&
-            !!parentNode.parentNode &&
-            NodeGuards.isVariableDeclarationNode(parentNode.parentNode) &&
-            !!parentNode.parentNode.parentNode &&
-            NodeGuards.isExportNamedDeclarationNode(parentNode.parentNode.parentNode)
-        );
+    private isProhibitedExportNamedVariableDeclarationIdentifierNode(variable: eslintScope.Variable): boolean {
+        return variable.defs.some((definition: eslintScope.Definition) => {
+            const declaratorNode: ESTree.Node = (<any>definition).node;
+            const exportNode: ESTree.Node | undefined = declaratorNode.parentNode?.parentNode;
+
+            return (
+                NodeGuards.isVariableDeclaratorNode(declaratorNode) &&
+                !!exportNode &&
+                NodeGuards.isExportNamedDeclarationNode(exportNode)
+            );
+        });
     }
 
     /**

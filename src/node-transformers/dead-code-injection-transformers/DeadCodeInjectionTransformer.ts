@@ -113,6 +113,8 @@ export class DeadCodeInjectionTransformer extends AbstractNodeTransformer {
             NodeGuards.isSuperNode(targetNode) ||
             (NodeGuards.isForOfStatementNode(targetNode) && targetNode.await) ||
             NodeGuards.isPrivateIdentifierNode(targetNode) ||
+            // `new.target` is not allowed outside of functions, class field initializers and static initialization blocks
+            (NodeGuards.isMetaPropertyNode(targetNode) && targetNode.meta.name === 'new') ||
             // `arguments` is not allowed in class field initializers or static initialization blocks
             (NodeGuards.isIdentifierNode(targetNode) && targetNode.name === 'arguments')
         );
@@ -191,6 +193,24 @@ export class DeadCodeInjectionTransformer extends AbstractNodeTransformer {
 
     /**
      * @param {BlockStatement} blockStatementNode
+     * @returns {boolean}
+     */
+    private static isBlockStatementInsideStaticBlock(blockStatementNode: ESTree.BlockStatement): boolean {
+        let node: ESTree.Node | undefined = blockStatementNode.parentNode;
+
+        while (node && !NodeGuards.isProgramNode(node) && !NodeGuards.isFunctionNode(node)) {
+            if (NodeGuards.isStaticBlockNode(node)) {
+                return true;
+            }
+
+            node = node.parentNode;
+        }
+
+        return false;
+    }
+
+    /**
+     * @param {BlockStatement} blockStatementNode
      * @param {Node} parentNode
      * @returns {boolean}
      */
@@ -207,6 +227,13 @@ export class DeadCodeInjectionTransformer extends AbstractNodeTransformer {
         }
 
         if (!blockStatementNode.body.length) {
+            return false;
+        }
+
+        /**
+         * Dead code can contain `return` statements, which are not allowed in static initialization blocks
+         */
+        if (DeadCodeInjectionTransformer.isBlockStatementInsideStaticBlock(blockStatementNode)) {
             return false;
         }
 

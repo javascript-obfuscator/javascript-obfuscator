@@ -184,9 +184,7 @@ export class StringArrayStorage
      */
     public override getStorageId(): string {
         if (!this.stringArrayStorageName) {
-            this.stringArrayStorageName = this.identifierNamesGenerator.generateForGlobalScope(
-                StringArrayStorage.stringArrayFunctionNameLength
-            );
+            this.stringArrayStorageName = this.generateStringArrayFunctionName();
         }
 
         return this.stringArrayStorageName;
@@ -204,9 +202,7 @@ export class StringArrayStorage
             return storageCallsWrapperName;
         }
 
-        const newStorageCallsWrapperName: string = this.identifierNamesGenerator.generateForGlobalScope(
-            StringArrayStorage.stringArrayFunctionNameLength
-        );
+        const newStorageCallsWrapperName: string = this.generateStringArrayFunctionName();
 
         this.stringArrayStorageCallsWrapperNamesMap.set(stringArrayEncoding, newStorageCallsWrapperName);
 
@@ -232,6 +228,19 @@ export class StringArrayStorage
 
                     return [value, stringArrayStorageItemData];
                 })
+        );
+    }
+
+    /**
+     * The string array functions are called from all scopes, so their names must not be equal
+     * to a name that is preserved in any scope. These names are generated before ignored nodes
+     * are known, so a name of a variable of an ignored node is only preserved for its own scope
+     *
+     * @returns {string}
+     */
+    private generateStringArrayFunctionName(): string {
+        return this.identifierNamesGenerator.generateForGlobalScopeWithAllScopesValidation(
+            StringArrayStorage.stringArrayFunctionNameLength
         );
     }
 

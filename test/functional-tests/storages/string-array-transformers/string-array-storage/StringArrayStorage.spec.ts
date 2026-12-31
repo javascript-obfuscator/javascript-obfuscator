@@ -1,5 +1,7 @@
 import { assert } from 'chai';
 
+import { TInputOptions } from '../../../../../src/types/options/TInputOptions';
+
 import { NO_ADDITIONAL_NODES_PRESET } from '../../../../../src/options/presets/NoCustomNodes';
 
 import { getStringArrayRegExp } from '../../../../helpers/get-string-array-regexp';
@@ -300,6 +302,43 @@ describe('StringArrayStorage', () => {
                     assert.closeTo(literalNodeVariantProbabilities[variantIndex], expectedVariantProbability, delta);
                 });
             }
+        });
+    });
+
+    describe('Names of the string array functions', () => {
+        describe('Variant #1: name that is not replaced is used inside a nested function', () => {
+            const optionsVariants: [string, TInputOptions][] = [
+                ['without string array wrappers', { stringArrayWrappersCount: 0 }],
+                [
+                    'with chained string array wrappers',
+                    { stringArrayWrappersCount: 2, stringArrayWrappersChainedCalls: true }
+                ]
+            ];
+
+            optionsVariants.forEach(([name, options], index) => {
+                describe(`Variant #${index + 1}: ${name}`, () => {
+                    const expectedResult: string = '6value';
+
+                    let result: string;
+
+                    before(() => {
+                        const code: string = readFileAsString(__dirname + '/fixtures/kept-name-nested-function.js');
+                        const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                            ...NO_ADDITIONAL_NODES_PRESET,
+                            identifierNamesGenerator: 'mangled',
+                            stringArray: true,
+                            stringArrayThreshold: 1,
+                            ...options
+                        }).getObfuscatedCode();
+
+                        result = eval(obfuscatedCode);
+                    });
+
+                    it('should not use this name for the string array functions', () => {
+                        assert.equal(result, expectedResult);
+                    });
+                });
+            });
         });
     });
 });

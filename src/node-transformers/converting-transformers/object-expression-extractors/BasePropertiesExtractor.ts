@@ -169,7 +169,11 @@ export class BasePropertiesExtractor implements IObjectExpressionExtractor {
         const expressionStatements: ESTree.ExpressionStatement[] = [];
         const removablePropertyIds: number[] = [];
 
-        // have to iterate in the reversed order to fast check spread elements and break iteration on them
+        /**
+         * Extracted properties are assigned after the object is created, so only the last properties can be extracted.
+         * Extracting a property that stands before a property that stays inside the object would change the order
+         * of the keys, and the value if both properties have the same key.
+         */
         for (let i: number = propertiesLength - 1; i >= 0; i--) {
             const property: ESTree.Property | ESTree.SpreadElement = properties[i];
 
@@ -179,14 +183,14 @@ export class BasePropertiesExtractor implements IObjectExpressionExtractor {
             }
 
             if (BasePropertiesExtractor.isProhibitedPropertyNode(property)) {
-                continue;
+                break;
             }
 
             const propertyValue: ESTree.Expression | ESTree.Pattern = property.value;
 
             // invalid property node value
             if (BasePropertiesExtractor.isProhibitedPattern(propertyValue)) {
-                continue;
+                break;
             }
 
             /**
@@ -195,7 +199,7 @@ export class BasePropertiesExtractor implements IObjectExpressionExtractor {
             const propertyKeyName: string | null = BasePropertiesExtractor.getPropertyNodeKeyName(property);
 
             if (!propertyKeyName) {
-                continue;
+                break;
             }
 
             /**

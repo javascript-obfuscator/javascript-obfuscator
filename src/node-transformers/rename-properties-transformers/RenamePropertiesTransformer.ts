@@ -117,6 +117,7 @@ export class RenamePropertiesTransformer extends AbstractNodeTransformer {
             NodeGuards.isPrivateIdentifierNode(node)
         ) {
             NodeMetadata.set(node, { propertyKeyToRenameNode: true });
+            this.analyzeReservedPropertyNames(node);
 
             return;
         }
@@ -224,6 +225,17 @@ export class RenamePropertiesTransformer extends AbstractNodeTransformer {
         }
 
         return this.renamePropertiesReplacer.replaceKnown(propertyKeyNode);
+    }
+
+    /**
+     * @param {Node} node
+     */
+    private analyzeReservedPropertyNames(node: ESTree.Node): void {
+        if (NodeGuards.isIdentifierNode(node) || NodeGuards.isPrivateIdentifierNode(node)) {
+            this.renamePropertiesReplacer.preserveReservedPropertyName(node.name);
+        } else if (NodeGuards.isLiteralNode(node) && NodeLiteralUtils.isStringLiteralNode(node)) {
+            this.renamePropertiesReplacer.preserveReservedPropertyName(node.value);
+        }
     }
 
     /**

@@ -120,12 +120,14 @@ export class ObjectExpressionKeysTransformer extends AbstractNodeTransformer {
         objectExpressionHostStatement: ESTree.Statement
     ): boolean {
         if (
+            ObjectExpressionKeysTransformer.isSwitchCaseTestNode(objectExpressionHostStatement) ||
             ObjectExpressionKeysTransformer.isProhibitedEvaluationBoundary(
                 objectExpressionNode,
                 objectExpressionHostStatement
             ) ||
             ObjectExpressionKeysTransformer.isProhibitedSequenceExpression(objectExpressionNode) ||
             ObjectExpressionKeysTransformer.isProhibitedLoopBody(objectExpressionNode) ||
+            ObjectExpressionKeysTransformer.isProhibitedSideEffect(objectExpressionNode) ||
             ObjectExpressionKeysTransformer.isProhibitedConditionalEvaluation(
                 objectExpressionNode,
                 objectExpressionHostStatement
@@ -140,6 +142,38 @@ export class ObjectExpressionKeysTransformer extends AbstractNodeTransformer {
         );
 
         return hasReferencedIdentifier || hasCallExpression;
+    }
+
+    /**
+     * Extraction of nested objects changes the evaluation order of property values
+     *
+     * @param {ObjectExpression} objectExpressionNode
+     * @returns {boolean}
+     */
+    private static isProhibitedSideEffect(objectExpressionNode: ESTree.ObjectExpression): boolean {
+        let hasSideEffect: boolean = false;
+
+        estraverse.traverse(objectExpressionNode, {
+            enter: (node: ESTree.Node): void | estraverse.VisitorOption => {
+                if (NodeGuards.isFunctionNode(node)) {
+                    return estraverse.VisitorOption.Skip;
+                }
+
+                if (
+                    node.type === NodeType.UpdateExpression ||
+                    NodeGuards.isAssignmentExpressionNode(node) ||
+                    NodeGuards.isTaggedTemplateExpressionNode(node) ||
+                    NodeGuards.isAwaitExpressionNode(node) ||
+                    NodeGuards.isYieldExpressionNode(node)
+                ) {
+                    hasSideEffect = true;
+
+                    return estraverse.VisitorOption.Break;
+                }
+            }
+        });
+
+        return hasSideEffect;
     }
 
     /**
@@ -191,6 +225,18 @@ export class ObjectExpressionKeysTransformer extends AbstractNodeTransformer {
             (NodeGuards.isWhileStatementNode(parentNode) || NodeGuards.isDoWhileStatementNode(parentNode)) &&
             parentNode.test === node
         );
+    }
+
+    /**
+     * Test expression of a switch case is not a statement of that case and is evaluated before its statements
+     *
+     * @param {Node} node
+     * @returns {boolean}
+     */
+    private static isSwitchCaseTestNode(node: ESTree.Node): boolean {
+        const parentNode: ESTree.Node | undefined = node.parentNode;
+
+        return !!parentNode && NodeGuards.isSwitchCaseNode(parentNode) && parentNode.test === node;
     }
 
     /**

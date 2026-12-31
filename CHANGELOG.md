@@ -14,6 +14,7 @@ v5.12.5
 * Fixed `renameGlobals` renaming exports declared by destructuring (e.g. `export const { a, b } = obj`)
 * Fixed the string array functions getting the name of a variable inside `javascript-obfuscator:disable` with `mangled` names, so the code threw
 * Fixed `identifierNamesCache` renaming global variables of the page or Node.js in the next files: names of imports, `catch` parameters, block variables and variables of modules are no longer written to the cache
+* Fixed `identifierNamesCache` giving a new global or property the name it already gives one of another file, which broke code sharing those names with the `mangled` and `mangled-shuffled` identifier names generators
 * Updated `minimatch` from `11.0.4` to `11.0.31`, so `npm audit` no longer reports its advisories in projects that install the obfuscator. Fixes https://github.com/javascript-obfuscator/javascript-obfuscator/issues/1504
 
 v5.12.4

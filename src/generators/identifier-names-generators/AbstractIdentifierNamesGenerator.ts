@@ -51,6 +51,13 @@ export abstract class AbstractIdentifierNamesGenerator implements IIdentifierNam
     ) {
         this.randomGenerator = randomGenerator;
         this.options = options;
+
+        // Globals and properties of other files already have these names
+        const { globalIdentifiers = {}, propertyIdentifiers = {} } = options.identifierNamesCache ?? {};
+
+        for (const cachedName of [...Object.values(globalIdentifiers), ...Object.values(propertyIdentifiers)]) {
+            this.preservedNamesSet.add(cachedName);
+        }
     }
 
     /**

@@ -1,5 +1,19 @@
 Change Log
 
+v5.12.5
+---
+* Fixed `transformObjectKeys` changing the order of keys and which value is kept for a repeated key, when the object also has getters, setters or computed keys
+* Fixed `transformObjectKeys` changing the evaluation order of property values with side effects (e.g. `{ a: ++id, b: { c: ++id } }`)
+* Fixed `transformObjectKeys` evaluating an object on the skipped side of `&&`, `||`, `??` or a ternary, which could throw
+* Fixed `transformObjectKeys` extracting objects from the test of a `switch` case, which made the obfuscator hang or the code throw
+* Fixed `renameProperties` giving a property the name of another property that is not renamed, so both got the same name
+* Fixed `deadCodeInjection` producing invalid code for blocks inside class static blocks and blocks with `new.target`
+* Fixed `controlFlowFlattening` producing invalid code for `using` and `await using` declarations
+* Fixed `break` and `continue` jumping to the wrong label after renaming nested labels with the same name, which could make the code loop forever
+* Fixed shorthand properties inside `javascript-obfuscator:disable` using the old name of a renamed variable (e.g. `{ name }` threw `name is not defined`)
+* Fixed `renameGlobals` renaming exports declared by destructuring (e.g. `export const { a, b } = obj`)
+* Fixed the string array functions getting the name of a variable inside `javascript-obfuscator:disable` with `mangled` names, so the code threw
+
 v5.12.4
 ---
 * Fixed `mangled`, `mangled-shuffled` and `dictionary` names colliding with names that are not renamed (destructured properties with a default value, undeclared globals, names inside `javascript-obfuscator:disable`), so the code used the wrong variable

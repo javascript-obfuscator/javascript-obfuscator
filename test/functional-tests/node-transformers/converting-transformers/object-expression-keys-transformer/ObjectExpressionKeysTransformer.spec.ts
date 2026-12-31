@@ -2546,5 +2546,25 @@ describe('ObjectExpressionKeysTransformer', () => {
                 });
             });
         });
+
+        describe('Variant #23: property values with side effects', () => {
+            let code: string, obfuscatedCode: string;
+
+            before(() => {
+                code = readFileAsString(__dirname + '/fixtures/property-values-evaluation-order.js');
+                obfuscatedCode = JavaScriptObfuscator.obfuscate(code, {
+                    ...NO_ADDITIONAL_NODES_PRESET,
+                    transformObjectKeys: true
+                }).getObfuscatedCode();
+            });
+
+            it('should keep the evaluation order of property values', () => {
+                assert.equal(new Function(obfuscatedCode)(), new Function(code)());
+            });
+
+            it('should transform object expression if only its functions have side effects', () => {
+                assert.match(obfuscatedCode, /\['increment'] *= *\(\) *=>/);
+            });
+        });
     });
 });

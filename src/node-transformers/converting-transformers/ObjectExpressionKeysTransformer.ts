@@ -10,6 +10,7 @@ import { IOptions } from '../../interfaces/options/IOptions';
 import { IRandomGenerator } from '../../interfaces/utils/IRandomGenerator';
 import { IVisitor } from '../../interfaces/node-transformers/IVisitor';
 
+import { NodeType } from '../../enums/node/NodeType';
 import { NodeTransformationStage } from '../../enums/node-transformers/NodeTransformationStage';
 import { ObjectExpressionExtractor } from '../../enums/node-transformers/converting-transformers/properties-extractors/ObjectExpressionExtractor';
 
@@ -125,7 +126,8 @@ export class ObjectExpressionKeysTransformer extends AbstractNodeTransformer {
                 objectExpressionHostStatement
             ) ||
             ObjectExpressionKeysTransformer.isProhibitedSequenceExpression(objectExpressionNode) ||
-            ObjectExpressionKeysTransformer.isProhibitedLoopBody(objectExpressionNode)
+            ObjectExpressionKeysTransformer.isProhibitedLoopBody(objectExpressionNode) ||
+            ObjectExpressionKeysTransformer.isProhibitedSideEffect(objectExpressionNode)
         ) {
             return true;
         }
@@ -136,6 +138,38 @@ export class ObjectExpressionKeysTransformer extends AbstractNodeTransformer {
         );
 
         return hasReferencedIdentifier || hasCallExpression;
+    }
+
+    /**
+     * Extraction of nested objects changes the evaluation order of property values
+     *
+     * @param {ObjectExpression} objectExpressionNode
+     * @returns {boolean}
+     */
+    private static isProhibitedSideEffect(objectExpressionNode: ESTree.ObjectExpression): boolean {
+        let hasSideEffect: boolean = false;
+
+        estraverse.traverse(objectExpressionNode, {
+            enter: (node: ESTree.Node): void | estraverse.VisitorOption => {
+                if (NodeGuards.isFunctionNode(node)) {
+                    return estraverse.VisitorOption.Skip;
+                }
+
+                if (
+                    node.type === NodeType.UpdateExpression ||
+                    NodeGuards.isAssignmentExpressionNode(node) ||
+                    NodeGuards.isTaggedTemplateExpressionNode(node) ||
+                    NodeGuards.isAwaitExpressionNode(node) ||
+                    NodeGuards.isYieldExpressionNode(node)
+                ) {
+                    hasSideEffect = true;
+
+                    return estraverse.VisitorOption.Break;
+                }
+            }
+        });
+
+        return hasSideEffect;
     }
 
     /**

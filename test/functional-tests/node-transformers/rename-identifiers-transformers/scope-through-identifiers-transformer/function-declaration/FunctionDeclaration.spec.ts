@@ -8,8 +8,8 @@ import { JavaScriptObfuscator } from '../../../../../../src/JavaScriptObfuscator
 
 describe('ScopeThroughIdentifiersTransformer FunctionDeclaration identifiers', () => {
     describe('Variant #1: function declaration is exist', () => {
-        const functionNameIdentifierRegExp: RegExp = /function *(_0x[a-f0-9]{4,6}) *\(\) *\{/;
-        const functionCallIdentifierRegExp: RegExp = /(_0x[a-f0-9]{4,6}) *\( *\);/;
+        const functionNameIdentifierRegExp: RegExp = /function *foo_from_cache *\(\) *\{/;
+        const functionCallIdentifierRegExp: RegExp = /foo_from_cache *\( *\);/;
 
         let obfuscatedCode: string;
 
@@ -28,11 +28,11 @@ describe('ScopeThroughIdentifiersTransformer FunctionDeclaration identifiers', (
             }).getObfuscatedCode();
         });
 
-        it('should skip transformation of function name', () => {
+        it('should transform function name based on identifier names cache', () => {
             assert.match(obfuscatedCode, functionNameIdentifierRegExp);
         });
 
-        it('should skip transformation of function name', () => {
+        it('should transform function call identifier name based on identifier names cache', () => {
             assert.match(obfuscatedCode, functionCallIdentifierRegExp);
         });
     });

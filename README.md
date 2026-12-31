@@ -1100,8 +1100,9 @@ The main goal for this option is the ability to use the same identifier names du
 
 Currently the two types of the identifiers are supported:
 - Global identifiers:
-    * All global identifiers will be written to the cache;
-    * All matched **undeclared** global identifiers will be replaced by the values from the cache.
+    * All global identifiers will be written to the cache, except names that other scripts can't see: names of imports, `catch` parameters, block variables and variables of modules;
+    * All matched global identifiers will be replaced by the values from the cache: undeclared ones, and ones that the source code declares again (e.g. `var app = app || {}` in several files);
+    * New global identifiers won't get the names that the cache already gives other identifiers.
 - Property identifiers, only when `renameProperties` option is enabled:
     * All property identifiers will be written to the cache;
     * All matched property identifiers will be replaced by the values from the cache.

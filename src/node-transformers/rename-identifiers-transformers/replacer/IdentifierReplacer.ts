@@ -86,7 +86,13 @@ export class IdentifierReplacer implements IIdentifierReplacer {
             return;
         }
 
-        const newIdentifierName: string = this.identifierNamesGenerator.generateForGlobalScope();
+        // A global variable that other scripts declare as well is the same variable, so it keeps its name
+        const cachedIdentifierName: string | undefined =
+            this.options.identifierNamesCache && isGlobalScopeVariable
+                ? this.identifierNamesCacheStorage.get(identifierName)
+                : undefined;
+        const newIdentifierName: string =
+            cachedIdentifierName ?? this.identifierNamesGenerator.generateForGlobalScope();
 
         const namesMap: Map<string, string> = this.blockScopesMap.get(lexicalScopeNode) ?? new Map();
 

@@ -1329,6 +1329,49 @@ describe('JavaScriptObfuscator', () => {
                     });
                 });
             });
+
+            describe('Variant #9: global variable that the next source code declares again', () => {
+                const identifierNamesGenerators: TTypeFromEnum<typeof IdentifierNamesGenerator>[] = [
+                    IdentifierNamesGenerator.MangledIdentifierNamesGenerator,
+                    IdentifierNamesGenerator.HexadecimalIdentifierNamesGenerator
+                ];
+
+                identifierNamesGenerators.forEach((identifierNamesGenerator: TTypeFromEnum<typeof IdentifierNamesGenerator>) => {
+                    describe(`\`${identifierNamesGenerator}\` identifier names generator`, () => {
+                        const expectedResult: number = 3;
+
+                        let result: number;
+
+                        beforeEach(() => {
+                            const code1: string = readFileAsString(__dirname + '/fixtures/identifier-names-cache-9.js');
+                            const code2: string = readFileAsString(__dirname + '/fixtures/identifier-names-cache-10.js');
+                            const options: TInputOptions = {
+                                ...NO_ADDITIONAL_NODES_PRESET,
+                                renameGlobals: true,
+                                identifierNamesGenerator
+                            };
+
+                            const obfuscationResult1: IObfuscationResult = JavaScriptObfuscator.obfuscate(code1, {
+                                ...options,
+                                identifierNamesCache: {
+                                    globalIdentifiers: {},
+                                    propertyIdentifiers: {}
+                                }
+                            });
+                            const obfuscatedCode2: string = JavaScriptObfuscator.obfuscate(code2, {
+                                ...options,
+                                identifierNamesCache: obfuscationResult1.getIdentifierNamesCache()
+                            }).getObfuscatedCode();
+
+                            result = eval(`${obfuscationResult1.getObfuscatedCode()}\n${obfuscatedCode2}`);
+                        });
+
+                        it('should give the global variable its name from the cache', () => {
+                            assert.equal(result, expectedResult);
+                        });
+                    });
+                });
+            });
         });
 
         describe('3.5k variables', function () {

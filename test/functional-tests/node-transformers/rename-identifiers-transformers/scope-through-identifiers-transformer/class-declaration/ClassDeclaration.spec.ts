@@ -8,8 +8,8 @@ import { JavaScriptObfuscator } from '../../../../../../src/JavaScriptObfuscator
 
 describe('ScopeThroughIdentifiersTransformer ClassDeclaration identifiers', () => {
     describe('Variant #1: class declaration is exist', () => {
-        const classNameIdentifierRegExp: RegExp = /class *(_0x[a-f0-9]{4,6}) *\{/;
-        const classCallIdentifierRegExp: RegExp = /new *(_0x[a-f0-9]{4,6}) *\( *\);/;
+        const classNameIdentifierRegExp: RegExp = /class *Foo_from_cache *\{/;
+        const classCallIdentifierRegExp: RegExp = /new *Foo_from_cache *\( *\);/;
 
         let obfuscatedCode: string;
 
@@ -28,11 +28,11 @@ describe('ScopeThroughIdentifiersTransformer ClassDeclaration identifiers', () =
             }).getObfuscatedCode();
         });
 
-        it('should skip transformation of class name', () => {
+        it('should transform class name based on identifier names cache', () => {
             assert.match(obfuscatedCode, classNameIdentifierRegExp);
         });
 
-        it('should skip transformation of class name', () => {
+        it('should transform class call identifier name based on identifier names cache', () => {
             assert.match(obfuscatedCode, classCallIdentifierRegExp);
         });
     });

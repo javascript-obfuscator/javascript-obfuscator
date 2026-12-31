@@ -1948,10 +1948,11 @@ describe('ObjectExpressionKeysTransformer', () => {
             const match: string =
                 `` +
                 `const ${variableMatch} *= *{ *` +
+                `\'bar\' *: *0x1, *` +
                 `get \'baz\' *\\(\\) *{ *return 0x2; *}, *` +
                 `set \'bark\' *\\(${variableMatch}\\) *{ *this\\[\'bark\'] *= *${variableMatch}; *} *` +
                 `}; *` +
-                `${variableMatch}\\[\'bar\'] *= *0x1;` +
+                `${variableMatch}\\[\'eagle\'] *= *0x3;` +
                 ``;
             const regExp: RegExp = new RegExp(match);
 
@@ -1968,6 +1969,16 @@ describe('ObjectExpressionKeysTransformer', () => {
 
             it('should keep property nodes with `get` and `set` kind in the object', () => {
                 assert.match(obfuscatedCode, regExp);
+            });
+
+            it('should keep values and order of properties before a property that stays in the object', () => {
+                const code: string = readFileAsString(__dirname + '/fixtures/properties-order.js');
+                const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                    ...NO_ADDITIONAL_NODES_PRESET,
+                    transformObjectKeys: true
+                }).getObfuscatedCode();
+
+                assert.equal(new Function(obfuscatedCode)(), new Function(code)());
             });
         });
 

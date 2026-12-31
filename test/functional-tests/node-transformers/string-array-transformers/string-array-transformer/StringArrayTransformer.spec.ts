@@ -656,7 +656,7 @@ describe('StringArrayTransformer', function () {
     });
 
     describe('Variant #13: string array calls wrapper name', () => {
-        const regExp: RegExp = /console\[b\(0x0\)]\('a'\);/;
+        const regExp: RegExp = /console\[c\(0x0\)]\('a'\);/;
 
         let obfuscatedCode: string;
 

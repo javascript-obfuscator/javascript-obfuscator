@@ -389,25 +389,25 @@ describe('StringArrayScopeCallsWrapperTransformer', function () {
             describe('Variant #1: correct chained calls', () => {
                 describe('Variant #1: `Mangled` identifier names generator', () => {
                     const stringArrayCallRegExp: RegExp = new RegExp(
-                        'const q *= *b;.*' +
-                            'const foo *= *q\\(0x0\\);.*' +
-                            'function test\\(c, *d\\) *{' +
-                            'const r *= *q;' +
-                            'const e *= *r\\(0x1\\);' +
-                            'const f *= *r\\(0x2\\);' +
-                            'function g\\(h, *i\\) *{' +
-                            'const s *= *r;' +
-                            'const j *= *s\\(0x3\\);' +
-                            'const k *= *s\\(0x4\\);' +
-                            'function l\\(m, *n *\\) *{' +
+                        'const s *= *d;.*' +
+                            'const foo *= *s\\(0x0\\);.*' +
+                            'function test\\(e, *f\\) *{' +
                             'const t *= *s;' +
-                            'const o *= *t\\(0x3\\);' +
-                            'const p *= *t\\(0x4\\);' +
-                            'return o *\\+ *p;' +
+                            'const g *= *t\\(0x1\\);' +
+                            'const h *= *t\\(0x2\\);' +
+                            'function i\\(j, *k\\) *{' +
+                            'const u *= *t;' +
+                            'const l *= *u\\(0x3\\);' +
+                            'const m *= *u\\(0x4\\);' +
+                            'function n\\(o, *p *\\) *{' +
+                            'const v *= *u;' +
+                            'const q *= *v\\(0x3\\);' +
+                            'const r *= *v\\(0x4\\);' +
+                            'return q *\\+ *r;' +
                             '}' +
-                            'return j *\\+ *k;' +
+                            'return l *\\+ *m;' +
                             '}' +
-                            'return e *\\+ *f *\\+ *g\\(\\);' +
+                            'return g *\\+ *h *\\+ *i\\(\\);' +
                             '}'
                     );
 

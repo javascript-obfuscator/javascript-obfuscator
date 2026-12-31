@@ -13,7 +13,7 @@ v5.12.5
 * Fixed shorthand properties inside `javascript-obfuscator:disable` using the old name of a renamed variable (e.g. `{ name }` threw `name is not defined`)
 * Fixed `renameGlobals` renaming exports declared by destructuring (e.g. `export const { a, b } = obj`)
 * Fixed the string array functions getting the name of a variable inside `javascript-obfuscator:disable` with `mangled` names, so the code threw
-* Updated `minimatch` from `11.0.4` to `^11.0.31`, so `npm audit` no longer reports its advisories in projects that install the obfuscator. Fixes https://github.com/javascript-obfuscator/javascript-obfuscator/issues/1504
+* Updated `minimatch` from `11.0.4` to `11.0.31`, so `npm audit` no longer reports its advisories in projects that install the obfuscator. Fixes https://github.com/javascript-obfuscator/javascript-obfuscator/issues/1504
 
 v5.12.4
 ---

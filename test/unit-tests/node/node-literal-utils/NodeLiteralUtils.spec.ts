@@ -2,6 +2,7 @@ import * as ESTree from 'estree';
 
 import { assert } from 'chai';
 
+import { NodeType } from '../../../../src/enums/node/NodeType';
 import { NodeFactory } from '../../../../src/node/NodeFactory';
 import { NodeLiteralUtils } from '../../../../src/node/NodeLiteralUtils';
 
@@ -280,6 +281,50 @@ describe('NodeLiteralUtils', () => {
                             NodeLiteralUtils.isProhibitedLiteralNode(literalNode, propertyDefinitionNode),
                             false
                         );
+                    });
+                });
+            });
+
+            describe('Variant #8: import specifier node', () => {
+                describe('Variant #1: string name of import specifier', () => {
+                    const literalNode: ESTree.Literal = NodeFactory.literalNode('foo-bar');
+
+                    let importSpecifierNode: ESTree.ImportSpecifier;
+
+                    before(() => {
+                        importSpecifierNode = <ESTree.ImportSpecifier>(<unknown>{
+                            type: NodeType.ImportSpecifier,
+                            imported: literalNode,
+                            local: NodeFactory.identifierNode('foo')
+                        });
+
+                        literalNode.parentNode = importSpecifierNode;
+                    });
+
+                    it('should return true for string name of import specifier', () => {
+                        assert.equal(NodeLiteralUtils.isProhibitedLiteralNode(literalNode, importSpecifierNode), true);
+                    });
+                });
+            });
+
+            describe('Variant #9: export specifier node', () => {
+                describe('Variant #1: string name of export specifier', () => {
+                    const literalNode: ESTree.Literal = NodeFactory.literalNode('foo-bar');
+
+                    let exportSpecifierNode: ESTree.ExportSpecifier;
+
+                    before(() => {
+                        exportSpecifierNode = <ESTree.ExportSpecifier>(<unknown>{
+                            type: NodeType.ExportSpecifier,
+                            exported: literalNode,
+                            local: NodeFactory.identifierNode('foo')
+                        });
+
+                        literalNode.parentNode = exportSpecifierNode;
+                    });
+
+                    it('should return true for string name of export specifier', () => {
+                        assert.equal(NodeLiteralUtils.isProhibitedLiteralNode(literalNode, exportSpecifierNode), true);
                     });
                 });
             });

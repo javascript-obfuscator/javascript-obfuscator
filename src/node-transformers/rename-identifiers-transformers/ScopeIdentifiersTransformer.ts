@@ -20,6 +20,7 @@ import { NodeTransformer } from '../../enums/node-transformers/NodeTransformer';
 import { AbstractNodeTransformer } from '../AbstractNodeTransformer';
 import { NodeGuards } from '../../node/NodeGuards';
 import { NodeMetadata } from '../../node/NodeMetadata';
+import { NodeUtils } from '../../node/NodeUtils';
 
 /**
  * Replaces all replaceable identifiers in scope
@@ -177,11 +178,13 @@ export class ScopeIdentifiersTransformer extends AbstractNodeTransformer {
         // rename of identifiers
         variable.identifiers.forEach((identifier: ESTree.Identifier) => {
             identifier.name = newIdentifier.name;
+            NodeUtils.expandShorthandPropertyOfRenamedIdentifier(identifier);
         });
 
         // rename of references
         variable.references.forEach((reference: eslintScope.Reference) => {
             reference.identifier.name = identifierNode.name;
+            NodeUtils.expandShorthandPropertyOfRenamedIdentifier(reference.identifier);
         });
     }
 

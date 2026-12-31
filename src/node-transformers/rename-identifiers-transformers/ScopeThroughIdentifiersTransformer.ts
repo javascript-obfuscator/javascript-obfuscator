@@ -18,6 +18,7 @@ import { NodeTransformer } from '../../enums/node-transformers/NodeTransformer';
 
 import { AbstractNodeTransformer } from '../AbstractNodeTransformer';
 import { NodeGuards } from '../../node/NodeGuards';
+import { NodeUtils } from '../../node/NodeUtils';
 
 /**
  * Renames all through identifiers
@@ -125,5 +126,6 @@ export class ScopeThroughIdentifiersTransformer extends AbstractNodeTransformer 
 
         // rename of identifier
         reference.identifier.name = newIdentifier.name;
+        NodeUtils.expandShorthandPropertyOfRenamedIdentifier(reference.identifier);
     }
 }

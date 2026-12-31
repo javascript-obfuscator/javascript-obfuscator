@@ -218,5 +218,55 @@ describe('ConditionalCommentObfuscatingGuard', () => {
                 assert.match(obfuscatedCode, ignoredVariableDeclarationRegExp);
             });
         });
+
+        describe('Variant #7: shorthand properties with variables that are declared outside of the ignored code', () => {
+            const samplesCount: number = 20;
+            const expectedResult: string = JSON.stringify({ foo: 1, bar: 2, baz: 3 });
+
+            let code: string;
+
+            before(() => {
+                code = readFileAsString(__dirname + '/fixtures/shorthand-properties.js');
+            });
+
+            it('match #1: should keep names of properties and use renamed variables', () => {
+                const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                    ...NO_ADDITIONAL_NODES_PRESET
+                }).getObfuscatedCode();
+
+                assert.match(
+                    obfuscatedCode,
+                    /var result *= *{ *foo: *_0x([a-f0-9]){4,6}, *bar: *_0x([a-f0-9]){4,6}, *baz: *_0x([a-f0-9]){4,6} *};/
+                );
+            });
+
+            it('match #2: should not change the result of the code', () => {
+                for (let seed: number = 1; seed <= samplesCount; seed++) {
+                    const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, { seed }).getObfuscatedCode();
+
+                    assert.equal(eval(obfuscatedCode), expectedResult);
+                }
+            });
+        });
+
+        describe('Variant #8: shorthand property with a global identifier from the identifier names cache', () => {
+            let obfuscatedCode: string;
+
+            beforeEach(() => {
+                const code: string = readFileAsString(__dirname + '/fixtures/shorthand-property-cached-global.js');
+
+                obfuscatedCode = JavaScriptObfuscator.obfuscate(code, {
+                    ...NO_ADDITIONAL_NODES_PRESET,
+                    identifierNamesCache: {
+                        globalIdentifiers: { foo: '_0x5de86d' },
+                        propertyIdentifiers: {}
+                    }
+                }).getObfuscatedCode();
+            });
+
+            it('should keep the name of the property and use the name from the cache', () => {
+                assert.match(obfuscatedCode, /var bar *= *{ *foo: *_0x5de86d *};/);
+            });
+        });
     });
 });

@@ -81,6 +81,30 @@ export class NodeUtils {
     }
 
     /**
+     * Shorthand properties are expanded before identifiers are renamed, but nodes inside ignored code are skipped.
+     * After renaming, `{ foo }` inside ignored code should become `{ foo: _0xabc123 }`
+     *
+     * @param {Identifier} identifierNode
+     */
+    public static expandShorthandPropertyOfRenamedIdentifier(identifierNode: ESTree.Identifier): void {
+        const parentNode: ESTree.Node | undefined = identifierNode.parentNode;
+        const propertyNode: ESTree.Node | undefined =
+            parentNode && NodeGuards.isAssignmentPatternNode(parentNode) && parentNode.left === identifierNode
+                ? parentNode.parentNode
+                : parentNode;
+
+        if (
+            propertyNode &&
+            NodeGuards.isPropertyNode(propertyNode) &&
+            propertyNode.shorthand &&
+            NodeGuards.isIdentifierNode(propertyNode.key) &&
+            propertyNode.key.name !== identifierNode.name
+        ) {
+            propertyNode.shorthand = false;
+        }
+    }
+
+    /**
      * @param {NodeGuards[]} structure
      * @returns {string}
      */

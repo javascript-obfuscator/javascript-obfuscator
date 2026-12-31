@@ -699,4 +699,29 @@ describe('ScopeIdentifiersTransformer VariableDeclaration identifiers', () => {
             assert.match(obfuscatedCode, variablesUsageRegExp);
         });
     });
+
+    describe('Variant #21: named export with destructuring', () => {
+        const objectPatternExportRegExp: RegExp =
+            /export const { *increment: *increment, *decrement: *{ *by: *by *= *0x1 *}, *\.\.\.others *} *= *_0x[a-f0-9]{4,6}\['actions'];/;
+        const arrayPatternExportRegExp: RegExp = /export const \[first, *\.\.\.rest] *= *_0x[a-f0-9]{4,6}\['items'];/;
+
+        let obfuscatedCode: string;
+
+        before(() => {
+            const code: string = readFileAsString(__dirname + '/fixtures/named-export-destructuring.js');
+
+            obfuscatedCode = JavaScriptObfuscator.obfuscate(code, {
+                ...NO_ADDITIONAL_NODES_PRESET,
+                renameGlobals: true
+            }).getObfuscatedCode();
+        });
+
+        it("Match #1: shouldn't transform exported identifiers of object pattern", () => {
+            assert.match(obfuscatedCode, objectPatternExportRegExp);
+        });
+
+        it("Match #2: shouldn't transform exported identifiers of array pattern", () => {
+            assert.match(obfuscatedCode, arrayPatternExportRegExp);
+        });
+    });
 });

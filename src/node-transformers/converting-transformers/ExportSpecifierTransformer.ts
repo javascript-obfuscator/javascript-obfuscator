@@ -59,7 +59,10 @@ export class ExportSpecifierTransformer extends AbstractNodeTransformer {
      * @returns {Node}
      */
     public transformNode(exportSpecifierNode: ESTree.ExportSpecifier, parentNode: ESTree.Node): ESTree.Node {
-        if (exportSpecifierNode.local.name === exportSpecifierNode.exported.name) {
+        if (
+            NodeGuards.isIdentifierNode(exportSpecifierNode.local) &&
+            exportSpecifierNode.local.name === exportSpecifierNode.exported.name
+        ) {
             exportSpecifierNode.exported = NodeUtils.clone(exportSpecifierNode.local);
         }
 

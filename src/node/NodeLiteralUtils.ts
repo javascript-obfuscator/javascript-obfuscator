@@ -27,6 +27,7 @@ export class NodeLiteralUtils {
      * @param {Node} parentNode
      * @returns {boolean}
      */
+    // eslint-disable-next-line complexity
     public static isProhibitedLiteralNode(literalNode: ESTree.Literal, parentNode: ESTree.Node): boolean {
         if (
             (NodeGuards.isPropertyNode(parentNode) ||
@@ -39,6 +40,11 @@ export class NodeLiteralUtils {
         }
 
         if (NodeGuards.isImportDeclarationNode(parentNode)) {
+            return true;
+        }
+
+        // string names, like in `import { 'foo-bar' as foo } from 'baz'` or `export { foo as 'foo-bar' }`
+        if (NodeGuards.isImportSpecifierNode(parentNode) || NodeGuards.isExportSpecifierNode(parentNode)) {
             return true;
         }
 

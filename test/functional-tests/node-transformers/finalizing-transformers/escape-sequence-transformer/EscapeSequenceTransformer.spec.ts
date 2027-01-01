@@ -237,4 +237,24 @@ describe('EscapeSequenceTransformer', function () {
             });
         });
     });
+
+    describe('Variant #8: string with the text of an escape sequence', () => {
+        const expectedResult: string = '\\u2028';
+
+        let evaluationResult: string;
+
+        before(() => {
+            const code: string = readFileAsString(__dirname + '/fixtures/escape-sequence-text.js');
+            const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                ...NO_ADDITIONAL_NODES_PRESET,
+                unicodeEscapeSequence: true
+            }).getObfuscatedCode();
+
+            evaluationResult = eval(obfuscatedCode);
+        });
+
+        it('should preserve the literal escape sequence text', () => {
+            assert.equal(evaluationResult, expectedResult);
+        });
+    });
 });

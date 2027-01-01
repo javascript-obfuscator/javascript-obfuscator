@@ -2,7 +2,10 @@ Change Log
 
 v5.12.6
 ---
+* Fixed string names of imports and exports becoming `undefined` (e.g. `export { Foo as 'module.exports' }`), so the code was invalid or exported something else
 * Fixed CLI output paths when a directory name has a dot: without `--output`, `john.doe/app.js` was written to `john-obfuscated.doe/app.js`, and `javascript-obfuscator . --output out` wrote files of a `lib.v2` directory to `out/libv2`
+* Fixed `unicodeEscapeSequence` and `splitStrings` changing strings that contain the text of an escape sequence (e.g. `'\\u2028'` became a line separator)
+* Fixed `transformObjectKeys` changing keys of nested objects that contain a space, a quote or a backslash
 
 v5.12.5
 ---

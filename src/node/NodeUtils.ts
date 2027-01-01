@@ -59,23 +59,40 @@ export class NodeUtils {
     }
 
     /**
-     * `escodegen` prints only the `source` of a dynamic import.
-     * Before code generation, imports with options should be converted to a call expression that prints both arguments
+     * Converts nodes that `escodegen` prints incorrectly:
+     *  - it prints only the `source` of a dynamic import, so imports with options are converted
+     *    to a call expression that prints both arguments
+     *  - it prints only the `name` of import and export specifiers, so string names are converted to identifiers
      *
      * @param {T} astTree
      * @returns {T}
      */
-    public static convertImportExpressionsWithOptions<T extends ESTree.Node = ESTree.Node>(astTree: T): T {
+    public static convertNodesForCodeGeneration<T extends ESTree.Node = ESTree.Node>(astTree: T): T {
         return <T>estraverse.replace(astTree, {
-            leave: (node: ESTree.Node): ESTree.Node => {
-                if (!NodeGuards.isImportExpressionNode(node) || !node.options) {
-                    return node;
+            leave: (node: ESTree.Node, parentNode: ESTree.Node | null): ESTree.Node => {
+                if (NodeGuards.isImportExpressionNode(node) && node.options) {
+                    return {
+                        ...node,
+                        ...NodeFactory.callExpressionNode(NodeFactory.identifierNode('import'), [
+                            node.source,
+                            node.options
+                        ])
+                    };
                 }
 
-                return {
-                    ...node,
-                    ...NodeFactory.callExpressionNode(NodeFactory.identifierNode('import'), [node.source, node.options])
-                };
+                if (
+                    parentNode &&
+                    (NodeGuards.isImportSpecifierNode(parentNode) || NodeGuards.isExportSpecifierNode(parentNode)) &&
+                    NodeGuards.isLiteralNode(node) &&
+                    node.raw
+                ) {
+                    return {
+                        ...node,
+                        ...NodeFactory.identifierNode(node.raw)
+                    };
+                }
+
+                return node;
             }
         });
     }
@@ -112,7 +129,7 @@ export class NodeUtils {
         return structure.reduce((code: string, node: ESTree.Node) => {
             return (
                 code +
-                escodegen.generate(NodeUtils.convertImportExpressionsWithOptions(node), {
+                escodegen.generate(NodeUtils.convertNodesForCodeGeneration(node), {
                     verbatim: 'x-verbatim-property',
                     sourceMapWithCode: true
                 }).code

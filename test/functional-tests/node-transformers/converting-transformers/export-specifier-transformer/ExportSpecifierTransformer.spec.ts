@@ -92,4 +92,68 @@ describe('ExportSpecifierTransformer', () => {
             });
         });
     });
+
+    describe('Variant #3: string names', () => {
+        describe('Variant #1: exported class', () => {
+            const regExp: RegExp =
+                /^class Foo *{} *export *{Foo as default, *Foo as 'module\.exports', *Foo as 'foo-bar'};$/;
+
+            let obfuscatedCode: string;
+
+            before(() => {
+                const code: string = readFileAsString(__dirname + '/fixtures/string-names.js');
+
+                obfuscatedCode = JavaScriptObfuscator.obfuscate(code, {
+                    ...NO_ADDITIONAL_NODES_PRESET,
+                    splitStrings: true,
+                    splitStringsChunkLength: 3,
+                    stringArray: true,
+                    stringArrayThreshold: 1
+                }).getObfuscatedCode();
+            });
+
+            it('should keep string names of exports', () => {
+                assert.match(obfuscatedCode, regExp);
+            });
+        });
+
+        describe('Variant #2: ignored export', () => {
+            const regExp: RegExp = /export *{Foo as default, *Foo as 'module\.exports', *Foo as 'foo-bar'};$/;
+
+            let obfuscatedCode: string;
+
+            before(() => {
+                const code: string = readFileAsString(__dirname + '/fixtures/string-names.js');
+
+                obfuscatedCode = JavaScriptObfuscator.obfuscate(`// javascript-obfuscator:disable\n${code}`, {
+                    ...NO_ADDITIONAL_NODES_PRESET
+                }).getObfuscatedCode();
+            });
+
+            it('should keep string names of exports', () => {
+                assert.match(obfuscatedCode, regExp);
+            });
+        });
+
+        describe('Variant #3: imported and re-exported names', () => {
+            const regExp: RegExp = new RegExp(
+                "^import *{'foo-bar' as (_0x[a-f0-9]{4,6})} *from *'./foo'; *\\1\\(\\); *" +
+                    "export *{'foo-bar' as 'bar-foo', *'baz-foo'} *from *'./foo';$"
+            );
+
+            let obfuscatedCode: string;
+
+            before(() => {
+                const code: string = readFileAsString(__dirname + '/fixtures/string-names-imported.js');
+
+                obfuscatedCode = JavaScriptObfuscator.obfuscate(code, {
+                    ...NO_ADDITIONAL_NODES_PRESET
+                }).getObfuscatedCode();
+            });
+
+            it('should keep string names of imports and exports', () => {
+                assert.match(obfuscatedCode, regExp);
+            });
+        });
+    });
 });

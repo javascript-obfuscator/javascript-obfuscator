@@ -276,7 +276,7 @@ export class JavaScriptObfuscator implements IJavaScriptObfuscator {
         };
 
         const generatorOutput: IGeneratorOutput = escodegen.generate(
-            NodeUtils.convertImportExpressionsWithOptions(astTree),
+            NodeUtils.convertNodesForCodeGeneration(astTree),
             escodegenParams
         );
 

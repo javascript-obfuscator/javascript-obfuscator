@@ -89,10 +89,12 @@ export function DomainLockTemplate (): string {
             }
           
             let ok = false;
+            const dot = String.fromCharCode(46);
                         
             for (let i = 0; i < domains.length; i++) {
                 const domain = domains[i];
-                const domainNormalized = domain[0] === String.fromCharCode(46)
+                const hasLeadingDot = domain.charAt(0) === dot;
+                const domainNormalized = hasLeadingDot
                     ? domain.slice(1)
                     : domain;
                 const position = currentDomain.length - domainNormalized.length;
@@ -100,7 +102,7 @@ export function DomainLockTemplate (): string {
                 const endsWith = lastIndex !== -1 && lastIndex === position;
                 
                 if (endsWith) {
-                    if (currentDomain.length == domain.length || domain.indexOf(".") === 0) {
+                    if (position === 0 || (hasLeadingDot && currentDomain.charAt(position - 1) === dot)) {
                         ok = true;
                     }
                 }

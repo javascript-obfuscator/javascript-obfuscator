@@ -209,8 +209,10 @@ export class BasePropertiesExtractor implements IObjectExpressionExtractor {
             const memberExpressionProperty: ESTree.Expression = shouldCreateLiteralNode
                 ? NodeFactory.literalNode(propertyKeyName)
                 : NodeFactory.identifierNode(propertyKeyName);
+            // every member expression gets its own host node: transformers that replace a node inside a shared one
+            // (e.g. the key of a nested object) would otherwise transform it again at each place
             const memberExpressionNode: ESTree.MemberExpression = NodeFactory.memberExpressionNode(
-                memberExpressionHostNode,
+                NodeUtils.clone(memberExpressionHostNode),
                 memberExpressionProperty,
                 true
             );

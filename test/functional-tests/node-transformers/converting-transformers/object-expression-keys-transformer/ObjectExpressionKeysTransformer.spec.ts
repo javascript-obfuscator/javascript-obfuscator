@@ -2578,5 +2578,23 @@ describe('ObjectExpressionKeysTransformer', () => {
                 assert.equal(new Function(obfuscatedCode)(), new Function(code)());
             });
         });
+
+        describe('Variant #25: nested object expression with a key that is written with an escape sequence', () => {
+            [
+                { name: 'escape sequences of special characters', unicodeEscapeSequence: false },
+                { name: '`unicodeEscapeSequence` option', unicodeEscapeSequence: true }
+            ].forEach(({ name, unicodeEscapeSequence }) => {
+                it(`should keep the key of the nested object: ${name}`, () => {
+                    const code: string = readFileAsString(__dirname + '/fixtures/nested-object-key-escape-sequence.js');
+                    const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                        ...NO_ADDITIONAL_NODES_PRESET,
+                        transformObjectKeys: true,
+                        unicodeEscapeSequence
+                    }).getObfuscatedCode();
+
+                    assert.equal(new Function(obfuscatedCode)(), new Function(code)());
+                });
+            });
+        });
     });
 });

@@ -151,6 +151,13 @@ describe('DomainLockTemplate', () => {
             assert.doesNotThrow(() => testFunc.apply(root));
             assert.isUndefined(root.document.location);
         });
+
+        it('should allow a deeper sub-domain', () => {
+            const deepRoot = { document: { domain: 'a.b.example.com', location: undefined } };
+
+            assert.doesNotThrow(() => testFunc.apply(deepRoot));
+            assert.isUndefined(deepRoot.document.location);
+        });
     });
 
     describe('Variant #3: current domain matches with root domain of `domainsString`', () => {
@@ -671,6 +678,48 @@ describe('DomainLockTemplate', () => {
                 assert.doesNotThrow(() => testFunc.apply(root));
                 assert.equal(root.document.location, domainLockRedirectUrl);
             });
+        });
+
+        describe('Variant #6', () => {
+            const domainsString: string = '.example.com';
+            const domainLockRedirectUrl: string = 'about:blank';
+
+            let testFunc: Function;
+
+            before(() => {
+                const [hiddenDomainsString, domainsStringDiff] = cryptUtils.hideString(
+                    domainsString,
+                    domainsString.length * 3
+                );
+
+                const [hiddenDomainLockRedirectUrl, domainLockRedirectUrlDiff] = cryptUtils.hideString(
+                    domainLockRedirectUrl,
+                    domainLockRedirectUrl.length * 3
+                );
+
+                testFunc = getFunctionFromTemplate(
+                    {
+                        domainLockFunctionName: 'domainLockFunction',
+                        domainsStringDiff,
+                        domains: hiddenDomainsString,
+                        domainLockRedirectUrlDiff,
+                        hiddenDomainLockRedirectUrl,
+                        globalVariableTemplate: '',
+                        singleCallControllerFunctionName
+                    },
+                    singleCallControllerFunctionName,
+                    thatThisTemplate
+                );
+            });
+
+            for (const currentDomain of ['evilexample.com', 'xexample.com']) {
+                it(`should change document.location for ${currentDomain}`, () => {
+                    const root = { document: { domain: currentDomain, location: undefined } };
+
+                    assert.doesNotThrow(() => testFunc.apply(root));
+                    assert.equal(root.document.location, domainLockRedirectUrl);
+                });
+            }
         });
     });
 

@@ -95,6 +95,22 @@ describe('EscapeSequenceEncoder', () => {
                 assert.equal(actualString, expectedString);
             });
         });
+
+        describe('Variant #6: string that looks like an already encoded string', () => {
+            const string: string = '\\x61';
+            const expectedString: string = '\\x5c\\x78\\x36\\x31';
+
+            let actualString: string;
+
+            before(() => {
+                escapeSequenceEncoder.encode('a', true);
+                actualString = escapeSequenceEncoder.encode(string, true);
+            });
+
+            it('should encode the string without reusing the previous encoded result from cache', () => {
+                assert.equal(actualString, expectedString);
+            });
+        });
     });
 
     describe('encodeLiteral', () => {

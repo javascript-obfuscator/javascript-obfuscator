@@ -3,8 +3,6 @@ import * as path from 'path';
 
 import { TInputCLIOptions } from '../../types/options/TInputCLIOptions';
 
-import { StringSeparator } from '../../enums/StringSeparator';
-
 import { JavaScriptObfuscatorCLI } from '../JavaScriptObfuscatorCLI';
 
 export class ObfuscatedCodeFileUtils {
@@ -36,12 +34,15 @@ export class ObfuscatedCodeFileUtils {
         const normalizedRawOutputPath: string | null = this.options.output ? path.normalize(this.options.output) : null;
 
         if (!normalizedRawOutputPath) {
-            return normalizedFilePath
-                .split(StringSeparator.Dot)
-                .map((value: string, index: number) => {
-                    return index === 0 ? `${value}${JavaScriptObfuscatorCLI.obfuscatedFilePrefix}` : value;
-                })
-                .join(StringSeparator.Dot);
+            const parsedFilePath: path.ParsedPath = path.parse(normalizedFilePath);
+
+            // add the prefix to the file name only, directory names can contain dots too
+            const outputFileName: string = parsedFilePath.base.replace(
+                /^\.?[^.]*/,
+                `$&${JavaScriptObfuscatorCLI.obfuscatedFilePrefix}`
+            );
+
+            return path.join(parsedFilePath.dir, outputFileName);
         }
 
         const rawInputPathStats: fs.Stats = fs.lstatSync(this.inputPath);
@@ -53,17 +54,7 @@ export class ObfuscatedCodeFileUtils {
 
         if (isDirectoryRawInputPath) {
             if (isDirectoryRawOutputPath) {
-                const parsedNormalizedFilePath: path.ParsedPath = path.parse(normalizedFilePath);
-
-                // Make ending with "/" consistent
-                if (!parsedNormalizedFilePath.dir.endsWith('/') && this.inputPath.endsWith('/')) {
-                    parsedNormalizedFilePath.dir += '/';
-                }
-
-                const baseOutputPath: string = path.join(
-                    parsedNormalizedFilePath.dir.replace(this.inputPath, ''),
-                    parsedNormalizedFilePath.base
-                );
+                const baseOutputPath: string = path.relative(this.inputPath, normalizedFilePath);
 
                 return path.join(normalizedRawOutputPath, baseOutputPath);
             } else {

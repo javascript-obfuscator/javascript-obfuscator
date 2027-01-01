@@ -1258,6 +1258,120 @@ describe('JavaScriptObfuscator', () => {
                     assert.match(obfuscatedCode, regExp);
                 });
             });
+
+            describe('Variant #8: new names skip the names the cache gives globals of other files', () => {
+                describe('Variant #1: identifier names cache', () => {
+                    const expectedIdentifierNamesCache: TIdentifierNamesCache = {
+                        globalIdentifiers: {
+                            foo: 'a',
+                            bar: 'b',
+                            baz: 'c',
+                            qux: 'd'
+                        },
+                        propertyIdentifiers: {}
+                    };
+
+                    let identifierNamesCache: TIdentifierNamesCache;
+
+                    beforeEach(() => {
+                        const code: string = 'var baz = foo(); var qux = bar();';
+
+                        identifierNamesCache = JavaScriptObfuscator.obfuscate(code, {
+                            ...NO_ADDITIONAL_NODES_PRESET,
+                            renameGlobals: true,
+                            identifierNamesCache: {
+                                globalIdentifiers: {
+                                    foo: 'a',
+                                    bar: 'b'
+                                },
+                                propertyIdentifiers: {}
+                            },
+                            identifierNamesGenerator: IdentifierNamesGenerator.MangledIdentifierNamesGenerator
+                        }).getIdentifierNamesCache();
+                    });
+
+                    it('Match #1: should correctly generate identifier names cache', () => {
+                        assert.deepEqual(identifierNamesCache, expectedIdentifierNamesCache);
+                    });
+                });
+
+                describe('Variant #2: code of both source codes', () => {
+                    const expectedResult: number = 2;
+
+                    let result: number;
+
+                    beforeEach(() => {
+                        const code1: string = readFileAsString(__dirname + '/fixtures/identifier-names-cache-7.js');
+                        const code2: string = readFileAsString(__dirname + '/fixtures/identifier-names-cache-8.js');
+                        const options: TInputOptions = {
+                            ...NO_ADDITIONAL_NODES_PRESET,
+                            renameGlobals: true,
+                            identifierNamesGenerator: IdentifierNamesGenerator.MangledIdentifierNamesGenerator
+                        };
+
+                        const obfuscationResult1: IObfuscationResult = JavaScriptObfuscator.obfuscate(code1, {
+                            ...options,
+                            identifierNamesCache: {
+                                globalIdentifiers: {},
+                                propertyIdentifiers: {}
+                            }
+                        });
+                        const obfuscatedCode2: string = JavaScriptObfuscator.obfuscate(code2, {
+                            ...options,
+                            identifierNamesCache: obfuscationResult1.getIdentifierNamesCache()
+                        }).getObfuscatedCode();
+
+                        result = eval(`${obfuscationResult1.getObfuscatedCode()}\n${obfuscatedCode2}`);
+                    });
+
+                    it('should not give a new global the name of a global of the previous source code', () => {
+                        assert.equal(result, expectedResult);
+                    });
+                });
+            });
+
+            describe('Variant #9: global variable that the next source code declares again', () => {
+                const identifierNamesGenerators: TTypeFromEnum<typeof IdentifierNamesGenerator>[] = [
+                    IdentifierNamesGenerator.MangledIdentifierNamesGenerator,
+                    IdentifierNamesGenerator.HexadecimalIdentifierNamesGenerator
+                ];
+
+                identifierNamesGenerators.forEach((identifierNamesGenerator: TTypeFromEnum<typeof IdentifierNamesGenerator>) => {
+                    describe(`\`${identifierNamesGenerator}\` identifier names generator`, () => {
+                        const expectedResult: number = 3;
+
+                        let result: number;
+
+                        beforeEach(() => {
+                            const code1: string = readFileAsString(__dirname + '/fixtures/identifier-names-cache-9.js');
+                            const code2: string = readFileAsString(__dirname + '/fixtures/identifier-names-cache-10.js');
+                            const options: TInputOptions = {
+                                ...NO_ADDITIONAL_NODES_PRESET,
+                                renameGlobals: true,
+                                identifierNamesGenerator
+                            };
+
+                            const obfuscationResult1: IObfuscationResult = JavaScriptObfuscator.obfuscate(code1, {
+                                ...options,
+                                identifierNamesCache: {
+                                    globalIdentifiers: {},
+                                    propertyIdentifiers: {}
+                                }
+                            });
+                            const obfuscatedCode2: string = JavaScriptObfuscator.obfuscate(code2, {
+                                ...options,
+                                identifierNamesCache: obfuscationResult1.getIdentifierNamesCache()
+                            }).getObfuscatedCode();
+
+                            result = eval(`${obfuscationResult1.getObfuscatedCode()}\n${obfuscatedCode2}`);
+                        });
+
+                        it('should give the global variable its name from the cache', () => {
+                            assert.equal(result, expectedResult);
+                        });
+                    });
+                });
+            });
         });
 
         describe('3.5k variables', function () {

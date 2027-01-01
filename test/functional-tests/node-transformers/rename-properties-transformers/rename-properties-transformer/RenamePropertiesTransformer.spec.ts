@@ -1,5 +1,7 @@
 import { assert } from 'chai';
 
+import { TIdentifierNamesCacheDictionary } from '../../../../../src/types/TIdentifierNamesCacheDictionary';
+
 import { NO_ADDITIONAL_NODES_PRESET } from '../../../../../src/options/presets/NoCustomNodes';
 
 import { IdentifierNamesGenerator } from '../../../../../src/enums/generators/identifier-names-generators/IdentifierNamesGenerator';
@@ -728,6 +730,30 @@ describe('RenamePropertiesTransformer', () => {
 
                 it('Match #3: should rename property', () => {
                     assert.match(obfuscatedCode, property3RegExp);
+                });
+            });
+
+            describe('Variant #4: new property names skip the names the cache gives properties of other files', () => {
+                let propertyIdentifiers: TIdentifierNamesCacheDictionary | undefined;
+
+                before(() => {
+                    const code: string = 'var settings = { betaKey: 2 }; settings.alphaKey = 1;';
+
+                    propertyIdentifiers = JavaScriptObfuscator.obfuscate(code, {
+                        ...NO_ADDITIONAL_NODES_PRESET,
+                        renameProperties: true,
+                        identifierNamesCache: {
+                            globalIdentifiers: {},
+                            propertyIdentifiers: {
+                                alphaKey: 'a'
+                            }
+                        },
+                        identifierNamesGenerator: IdentifierNamesGenerator.MangledIdentifierNamesGenerator
+                    }).getIdentifierNamesCache()?.propertyIdentifiers;
+                });
+
+                it('should give the new property a name of its own', () => {
+                    assert.deepEqual(propertyIdentifiers, { alphaKey: 'a', betaKey: 'b' });
                 });
             });
         });

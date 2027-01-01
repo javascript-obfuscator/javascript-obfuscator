@@ -8,8 +8,8 @@ import { JavaScriptObfuscator } from '../../../../../../src/JavaScriptObfuscator
 
 describe('ScopeThroughIdentifiersTransformer VariableDeclaration identifiers', () => {
     describe('Variant #1: variable declaration is exist', () => {
-        const variableIdentifierRegExp: RegExp = /var *(_0x[a-f0-9]{4,6}) *= *0x1/;
-        const variableReferenceIdentifierRegExp: RegExp = /(_0x[a-f0-9]{4,6});/;
+        const variableIdentifierRegExp: RegExp = /var *foo_from_cache *= *0x1/;
+        const variableReferenceIdentifierRegExp: RegExp = /foo_from_cache;/;
 
         let obfuscatedCode: string;
 
@@ -28,11 +28,11 @@ describe('ScopeThroughIdentifiersTransformer VariableDeclaration identifiers', (
             }).getObfuscatedCode();
         });
 
-        it('should skip transformation of variable declaration name', () => {
+        it('should transform variable declaration name based on identifier names cache', () => {
             assert.match(obfuscatedCode, variableIdentifierRegExp);
         });
 
-        it('should skip transformation of variable reference name', () => {
+        it('should transform variable reference name based on identifier names cache', () => {
             assert.match(obfuscatedCode, variableReferenceIdentifierRegExp);
         });
     });

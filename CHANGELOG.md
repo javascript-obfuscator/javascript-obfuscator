@@ -6,6 +6,7 @@ v5.12.6
 * Fixed CLI output paths when a directory name has a dot: without `--output`, `john.doe/app.js` was written to `john-obfuscated.doe/app.js`, and `javascript-obfuscator . --output out` wrote files of a `lib.v2` directory to `out/libv2`
 * Fixed `unicodeEscapeSequence` and `splitStrings` changing strings that contain the text of an escape sequence (e.g. `'\\u2028'` became a line separator)
 * Fixed `transformObjectKeys` changing keys of nested objects that contain a space, a quote or a backslash
+* Fixed `domainLock` with a leading dot (e.g. `.example.com`) allowing other domains that end with the same text, such as `evilexample.com`
 
 v5.12.5
 ---

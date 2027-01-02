@@ -1434,8 +1434,8 @@ Specifies source map generation mode:
 Type: `string` Default: `sources-content`
 
 Allows to control `sources` and `sourcesContent` fields of the source map:
-* `sources-content` - adds dummy `sources` field, adds `sourcesContent` field with the original source code;
-* `sources` - adds `sources` field with a valid source description, does not add `sourcesContent` field. When using NodeJS API it's required to define `inputFileName` option that will be used as `sources` field value.
+* `sources-content` - adds dummy `sources` field, adds `sourcesContent` field with the original source code and `names` field with the original names of identifiers;
+* `sources` - adds `sources` field with a valid source description, does not add `sourcesContent` field, and keeps the obfuscated names in the `names` field. When using NodeJS API it's required to define `inputFileName` option that will be used as `sources` field value.
 
 ### `splitStrings`
 Type: `boolean` Default: `false`

@@ -3,7 +3,9 @@ import { ServiceIdentifiers } from './container/ServiceIdentifiers';
 
 import * as acorn from 'acorn';
 import * as escodegen from '@javascript-obfuscator/escodegen';
+import * as estraverse from '@javascript-obfuscator/estraverse';
 import * as ESTree from 'estree';
+import { Mapping, MappingItem, RawSourceMap, SourceMapConsumer, SourceMapGenerator } from 'source-map';
 
 import { TObfuscationResultFactory } from './types/container/source-code/TObfuscationResultFactory';
 
@@ -182,11 +184,21 @@ export class JavaScriptObfuscator implements IJavaScriptObfuscator {
         // parse AST tree
         const astTree: ESTree.Program = this.parseCode(sourceCode);
 
+        // names of identifiers should be collected before the identifiers are renamed
+        const originalIdentifierNames: Map<string, string> | null =
+            this.options.sourceMap && this.options.sourceMapSourcesMode === SourceMapSourcesMode.SourcesContent
+                ? this.getOriginalIdentifierNames(astTree)
+                : null;
+
         // obfuscate AST tree
         const obfuscatedAstTree: ESTree.Program = this.transformAstTree(astTree);
 
         // generate code
         const generatorOutput: IGeneratorOutput = this.generateCode(sourceCode, obfuscatedAstTree);
+
+        if (originalIdentifierNames) {
+            generatorOutput.map = this.restoreSourceMapNames(generatorOutput.map, originalIdentifierNames);
+        }
 
         // finalizing code transformations
         generatorOutput.code = this.runCodeTransformationStage(
@@ -283,6 +295,63 @@ export class JavaScriptObfuscator implements IJavaScriptObfuscator {
         generatorOutput.map = generatorOutput.map ? generatorOutput.map.toString() : '';
 
         return generatorOutput;
+    }
+
+    /**
+     * @param {Program} astTree
+     * @returns {Map<string, string>} - names of identifiers by their `line:column` position
+     */
+    private getOriginalIdentifierNames(astTree: ESTree.Program): Map<string, string> {
+        const identifierNames: Map<string, string> = new Map();
+
+        estraverse.traverse(astTree, {
+            enter: (node: ESTree.Node): void => {
+                if ((NodeGuards.isIdentifierNode(node) || NodeGuards.isPrivateIdentifierNode(node)) && node.loc) {
+                    identifierNames.set(`${node.loc.start.line}:${node.loc.start.column}`, node.name);
+                }
+            }
+        });
+
+        return identifierNames;
+    }
+
+    /**
+     * Code generator writes the current names of identifiers to the source map, and these are the obfuscated ones.
+     * The `names` field of the source map is for the names of the original code.
+     *
+     * @param {string} sourceMap
+     * @param {Map<string, string>} originalIdentifierNames
+     * @returns {string}
+     */
+    private restoreSourceMapNames(sourceMap: string, originalIdentifierNames: Map<string, string>): string {
+        const rawSourceMap: RawSourceMap = JSON.parse(sourceMap);
+        const sourceMapGenerator: SourceMapGenerator = new SourceMapGenerator({ file: rawSourceMap.file });
+
+        new SourceMapConsumer(rawSourceMap).eachMapping((mapping: MappingItem) => {
+            const generated = { line: mapping.generatedLine, column: mapping.generatedColumn };
+
+            // generated code without a position in the original code
+            if (mapping.originalLine === null) {
+                sourceMapGenerator.addMapping(<Mapping>{ generated });
+
+                return;
+            }
+
+            sourceMapGenerator.addMapping({
+                generated,
+                original: { line: mapping.originalLine, column: mapping.originalColumn },
+                source: mapping.source,
+                name: mapping.name
+                    ? originalIdentifierNames.get(`${mapping.originalLine}:${mapping.originalColumn}`)
+                    : undefined
+            });
+        });
+
+        rawSourceMap.sources.forEach((source: string, index: number) => {
+            sourceMapGenerator.setSourceContent(source, rawSourceMap.sourcesContent?.[index] ?? '');
+        });
+
+        return sourceMapGenerator.toString();
     }
 
     /**

@@ -1,5 +1,10 @@
 Change Log
 
+v5.12.7
+---
+* Fixed shorthand property `{ __proto__ }` setting the prototype of the object instead of creating a property named `__proto__`
+* Fixed source map `names` containing obfuscated names instead of the original ones (with the default `sourceMapSourcesMode: 'sources-content'`)
+
 v5.12.6
 ---
 * Fixed string names of imports and exports becoming `undefined` (e.g. `export { Foo as 'module.exports' }`), so the code was invalid or exported something else

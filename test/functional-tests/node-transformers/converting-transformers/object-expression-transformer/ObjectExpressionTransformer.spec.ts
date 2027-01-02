@@ -212,4 +212,15 @@ describe('ObjectExpressionTransformer', () => {
             assert.match(obfuscatedCode, object3RegExp);
         });
     });
+
+    describe('`__proto__` key', () => {
+        it('should not turn a shorthand property into the prototype of the object', () => {
+            const code: string = readFileAsString(__dirname + '/fixtures/proto-key.js');
+            const obfuscatedCode: string = JavaScriptObfuscator.obfuscate(code, {
+                ...NO_ADDITIONAL_NODES_PRESET
+            }).getObfuscatedCode();
+
+            assert.equal(new Function(obfuscatedCode)(), new Function(code)());
+        });
+    });
 });

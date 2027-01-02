@@ -12,6 +12,7 @@ import { NodeTransformationStage } from '../../enums/node-transformers/NodeTrans
 import { AbstractNodeTransformer } from '../AbstractNodeTransformer';
 import { NodeFactory } from '../../node/NodeFactory';
 import { NodeGuards } from '../../node/NodeGuards';
+import { NodeUtils } from '../../node/NodeUtils';
 
 /**
  * replaces:
@@ -95,7 +96,7 @@ export class ObjectExpressionTransformer extends AbstractNodeTransformer {
      */
     private transformBaseProperty(property: ESTree.Property): void {
         if (property.shorthand) {
-            property.shorthand = false;
+            NodeUtils.expandShorthandProperty(property);
         }
 
         if (!NodeGuards.isIdentifierNode(property.key)) {

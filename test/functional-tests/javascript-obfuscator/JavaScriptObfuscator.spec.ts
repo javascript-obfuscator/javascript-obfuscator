@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import { assert } from 'chai';
+import { MappingItem, SourceMapConsumer } from 'source-map';
 import { resolveSources } from 'source-map-resolve';
 
 import { TDictionary } from '../../../src/types/TDictionary';
@@ -136,6 +137,78 @@ describe('JavaScriptObfuscator', () => {
 
                 it('should resolve correct sources from source map', () => {
                     assert.equal(resolvedSources, code);
+                });
+            });
+
+            describe('`names` of source map', () => {
+                const code: string = [
+                    'function greet(person, \\u0061ge) {',
+                    '    const label = person.name + \\u0061ge;',
+                    '    return [label].map((item) => item.length)[0];',
+                    '}',
+                    'class Box { #value = 1; get() { return this.#value; } }',
+                    'greet({ name: "foo" }, new Box().get());'
+                ].join('\n');
+
+                const getNames = (options: TInputOptions): [string, string][] => {
+                    const sourceMap: string = JavaScriptObfuscator.obfuscate(code, {
+                        ...NO_ADDITIONAL_NODES_PRESET,
+                        sourceMap: true,
+                        seed: 1,
+                        ...options
+                    }).getSourceMap();
+                    const names: [string, string][] = [];
+
+                    new SourceMapConsumer(JSON.parse(sourceMap)).eachMapping((mapping: MappingItem) => {
+                        if (mapping.originalLine === null) {
+                            return;
+                        }
+
+                        const line: string = code.split('\n')[mapping.originalLine - 1];
+                        const [nameInCode] = /^#?[\w$\\]*/.exec(line.slice(mapping.originalColumn))!;
+
+                        if (mapping.name !== null) {
+                            names.push([mapping.name, nameInCode.replace('#', '').replace('\\u0061', 'a')]);
+                        }
+                    });
+
+                    return names;
+                };
+
+                [
+                    { name: 'default options', options: {} },
+                    { name: '`renameGlobals`', options: { renameGlobals: true } },
+                    { name: '`mangled` names', options: { identifierNamesGenerator: 'mangled' } },
+                    { name: '`renameProperties`', options: { renameProperties: true } },
+                    {
+                        name: 'control flow flattening and string array',
+                        options: {
+                            controlFlowFlattening: true,
+                            controlFlowFlatteningThreshold: 1,
+                            stringArray: true,
+                            stringArrayThreshold: 1
+                        }
+                    }
+                ].forEach(({ name, options }) => {
+                    it(`should be the names of the original code: ${name}`, () => {
+                        const names: [string, string][] = getNames(<TInputOptions>options);
+
+                        assert.includeMembers(
+                            names.map(([mappingName]) => mappingName),
+                            ['greet', 'person', 'age', 'label', 'item']
+                        );
+                        names.forEach(([mappingName, nameInCode]) => assert.equal(mappingName, nameInCode));
+                    });
+                });
+
+                it('should not expose the names of the original code without `sourcesContent`', () => {
+                    const names: string[] = getNames({
+                        sourceMapSourcesMode: SourceMapSourcesMode.Sources,
+                        inputFileName: 'foo.js'
+                    }).map(([mappingName]) => mappingName);
+
+                    assert.isNotEmpty(names);
+                    assert.notIncludeMembers(names, ['person', 'age', 'label', 'item']);
                 });
             });
 
@@ -1336,41 +1409,47 @@ describe('JavaScriptObfuscator', () => {
                     IdentifierNamesGenerator.HexadecimalIdentifierNamesGenerator
                 ];
 
-                identifierNamesGenerators.forEach((identifierNamesGenerator: TTypeFromEnum<typeof IdentifierNamesGenerator>) => {
-                    describe(`\`${identifierNamesGenerator}\` identifier names generator`, () => {
-                        const expectedResult: number = 3;
+                identifierNamesGenerators.forEach(
+                    (identifierNamesGenerator: TTypeFromEnum<typeof IdentifierNamesGenerator>) => {
+                        describe(`\`${identifierNamesGenerator}\` identifier names generator`, () => {
+                            const expectedResult: number = 3;
 
-                        let result: number;
+                            let result: number;
 
-                        beforeEach(() => {
-                            const code1: string = readFileAsString(__dirname + '/fixtures/identifier-names-cache-9.js');
-                            const code2: string = readFileAsString(__dirname + '/fixtures/identifier-names-cache-10.js');
-                            const options: TInputOptions = {
-                                ...NO_ADDITIONAL_NODES_PRESET,
-                                renameGlobals: true,
-                                identifierNamesGenerator
-                            };
+                            beforeEach(() => {
+                                const code1: string = readFileAsString(
+                                    __dirname + '/fixtures/identifier-names-cache-9.js'
+                                );
+                                const code2: string = readFileAsString(
+                                    __dirname + '/fixtures/identifier-names-cache-10.js'
+                                );
+                                const options: TInputOptions = {
+                                    ...NO_ADDITIONAL_NODES_PRESET,
+                                    renameGlobals: true,
+                                    identifierNamesGenerator
+                                };
 
-                            const obfuscationResult1: IObfuscationResult = JavaScriptObfuscator.obfuscate(code1, {
-                                ...options,
-                                identifierNamesCache: {
-                                    globalIdentifiers: {},
-                                    propertyIdentifiers: {}
-                                }
+                                const obfuscationResult1: IObfuscationResult = JavaScriptObfuscator.obfuscate(code1, {
+                                    ...options,
+                                    identifierNamesCache: {
+                                        globalIdentifiers: {},
+                                        propertyIdentifiers: {}
+                                    }
+                                });
+                                const obfuscatedCode2: string = JavaScriptObfuscator.obfuscate(code2, {
+                                    ...options,
+                                    identifierNamesCache: obfuscationResult1.getIdentifierNamesCache()
+                                }).getObfuscatedCode();
+
+                                result = eval(`${obfuscationResult1.getObfuscatedCode()}\n${obfuscatedCode2}`);
                             });
-                            const obfuscatedCode2: string = JavaScriptObfuscator.obfuscate(code2, {
-                                ...options,
-                                identifierNamesCache: obfuscationResult1.getIdentifierNamesCache()
-                            }).getObfuscatedCode();
 
-                            result = eval(`${obfuscationResult1.getObfuscatedCode()}\n${obfuscatedCode2}`);
+                            it('should give the global variable its name from the cache', () => {
+                                assert.equal(result, expectedResult);
+                            });
                         });
-
-                        it('should give the global variable its name from the cache', () => {
-                            assert.equal(result, expectedResult);
-                        });
-                    });
-                });
+                    }
+                );
             });
         });
 
@@ -1707,7 +1786,8 @@ describe('JavaScriptObfuscator', () => {
         });
 
         describe('Variant #2: import with multiple attributes', () => {
-            const importAttributesRegExp: RegExp = /from\s*'\.\/data\.json'\s*with\s*\{\s*type\s*:\s*'json'\s*,\s*integrity\s*:\s*'sha384-abc'\s*\}/;
+            const importAttributesRegExp: RegExp =
+                /from\s*'\.\/data\.json'\s*with\s*\{\s*type\s*:\s*'json'\s*,\s*integrity\s*:\s*'sha384-abc'\s*\}/;
 
             let obfuscatedCode: string;
 
@@ -1761,7 +1841,8 @@ describe('JavaScriptObfuscator', () => {
         });
 
         describe('Variant #5: export all with "with" syntax', () => {
-            const exportAllAttributesRegExp: RegExp = /export\s*\*\s*from\s*'\.\/utils\.js'\s*with\s*\{\s*type\s*:\s*'javascript'\s*\}/;
+            const exportAllAttributesRegExp: RegExp =
+                /export\s*\*\s*from\s*'\.\/utils\.js'\s*with\s*\{\s*type\s*:\s*'javascript'\s*\}/;
 
             let obfuscatedCode: string;
 

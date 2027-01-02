@@ -117,7 +117,23 @@ export class NodeUtils {
             NodeGuards.isIdentifierNode(propertyNode.key) &&
             propertyNode.key.name !== identifierNode.name
         ) {
-            propertyNode.shorthand = false;
+            NodeUtils.expandShorthandProperty(propertyNode);
+        }
+    }
+
+    /**
+     * `{ __proto__ }` creates a property, but `{ __proto__: __proto__ }` sets the prototype of the object.
+     * So this key becomes a computed one: `{ ['__proto__']: __proto__ }`
+     *
+     * @param {Property} propertyNode
+     */
+    public static expandShorthandProperty(propertyNode: ESTree.Property): void {
+        propertyNode.shorthand = false;
+
+        if (NodeGuards.isIdentifierNode(propertyNode.key) && propertyNode.key.name === '__proto__') {
+            propertyNode.key = NodeFactory.literalNode(propertyNode.key.name);
+            propertyNode.computed = true;
+            NodeUtils.parentizeNode(propertyNode.key, propertyNode);
         }
     }
 
